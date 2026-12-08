@@ -393,7 +393,7 @@ const D = {"players":[["Cristiano Ronaldo","Real Madrid","LW",94,94,31,"Portekiz
 const CL = {
   demir:{name:'Demir FC',short:'DEM',c1:'#d6283a',c2:'#1b1e28',ow:'Demir'},
   emir:{name:'Emir FC',short:'EMR',c1:'#1f5eff',c2:'#f4c542',ow:'Emir'},
-  tugra:{name:'Tuğra FC',short:'TUĞ',c1:'#12a05c',c2:'#eef3ee',ow:'Tuğra'},
+  tugra:{name:'Kaya FC',short:'KAY',c1:'#12a05c',c2:'#eef3ee',ow:'Kaya'},
   yigit:{name:'Yiğit FC',short:'YİĞ',c1:'#7b3fe4',c2:'#ff8a1f',ow:'Yiğit'}
 };
 const CIDS = ['demir','emir','tugra','yigit'];
@@ -469,8 +469,8 @@ function load(){
   rebuild();
   CIDS.forEach(c=>fixLineup(c));
   if(!raw&&!SEED){
-    newsAdd({type:'brk',club:'emir',title:'Sezon 15 başlıyor: Emir FC kupayı korumaya geliyor',body:'Emir FC 14. sezonu şampiyon tamamladı ve 6. kupasına ulaştı. Demir, Tuğra ve Yiğit yeni sezonda tahtı geri almak istiyor.'},true);
-    newsAdd({type:'transfer',title:'Transfer piyasası açıldı',body:`Bütçeler: Demir €48M, Yiğit €41M, Emir €29M, Tuğra €13M. Demir, Zlatan Ibrahimović'i kadrosuna kattı; Salah serbest piyasada.`,club:null},true);
+    newsAdd({type:'brk',club:'emir',title:'Sezon 15 başlıyor: Emir FC kupayı korumaya geliyor',body:'Emir FC 14. sezonu şampiyon tamamladı ve 6. kupasına ulaştı. Demir, Kaya ve Yiğit yeni sezonda tahtı geri almak istiyor.'},true);
+    newsAdd({type:'transfer',title:'Transfer piyasası açıldı',body:`Bütçeler: Demir €48M, Yiğit €41M, Emir €29M, Kaya €13M. Demir, Zlatan Ibrahimović'i kadrosuna kattı; Salah serbest piyasada.`,club:null},true);
     save();
   }
 }
@@ -1696,6 +1696,19 @@ defSel('hh:H','hh','Handikap','Ev -1',(h,a)=>h-a>=2); defSel('hh:A','hh','Handik
 defSel('hg:O','hg','Ev golü','Ev 1.5 Üst',(h,a)=>h>=2); defSel('ag:O','ag','Dep golü','Dep 1.5 Üst',(h,a)=>a>=2);
 defSel('oe:T','oe','Tek/Çift','Toplam Tek',(h,a)=>(h+a)%2===1); defSel('oe:C','oe','Tek/Çift','Toplam Çift',(h,a)=>(h+a)%2===0);
 defSel('c1:Y','c1','Kombine','1 & Üst 2.5',(h,a)=>h>a&&h+a>2.5); defSel('c2:Y','c2','Kombine','2 & Üst 2.5',(h,a)=>a>h&&h+a>2.5); defSel('cb:Y','cb','Kombine','KG Var & Üst 2.5',(h,a)=>h>0&&a>0&&h+a>2.5);
+// Yeni pazarlar: tüm seçimler aynı tarihsel gol dağılımından (Poisson + takım hücum/savunma gücü) fiyatlanır.
+[['tg:h05','tg-h05','Ev 0.5 Üst',(h,a)=>h>=1],['tg:h15','tg-h15','Ev 1.5 Üst',(h,a)=>h>=2],['tg:a05','tg-a05','Dep 0.5 Üst',(h,a)=>a>=1],['tg:a15','tg-a15','Dep 1.5 Üst',(h,a)=>a>=2]].forEach(([k,g,s,f])=>defSel(k,g,'Takım golü',s,f));
+defSel('csheet:H','csheet-h','Gol yemeden bitirir','Ev gol yemez',(h,a)=>a===0);
+defSel('csheet:A','csheet-a','Gol yemeden bitirir','Dep gol yemez',(h,a)=>h===0);
+defSel('wtn:H','wtn-h','Gol yemeden kazanır','Ev kazanır & gol yemez',(h,a)=>h>a&&a===0);
+defSel('wtn:A','wtn-a','Gol yemeden kazanır','Dep kazanır & gol yemez',(h,a)=>a>h&&h===0);
+defSel('gr:01','gr-01','Toplam gol aralığı','0-1 gol',(h,a)=>h+a<=1);
+defSel('gr:23','gr-23','Toplam gol aralığı','2-3 gol',(h,a)=>h+a>=2&&h+a<=3);
+defSel('gr:4p','gr-4p','Toplam gol aralığı','4+ gol',(h,a)=>h+a>=4);
+defSel('md:H1','margin','Galibiyet farkı','Ev 1 farkla kazanır',(h,a)=>h-a===1);
+defSel('md:H2','margin','Galibiyet farkı','Ev 2+ farkla kazanır',(h,a)=>h-a>=2);
+defSel('md:A1','margin','Galibiyet farkı','Dep 1 farkla kazanır',(h,a)=>a-h===1);
+defSel('md:A2','margin','Galibiyet farkı','Dep 2+ farkla kazanır',(h,a)=>a-h>=2);
 function selOf(k){
   if(SEL[k]) return SEL[k];
   if(k&&k.startsWith('cs:')){ const [i,j]=k.slice(3).split('-').map(Number); return {g:'cs',gt:'Skor',s:`${i}-${j}`,pl:`Doğru skor ${i}-${j}`,f:(h,a)=>h===i&&a===j}; }
@@ -1703,7 +1716,8 @@ function selOf(k){
 }
 function oddsOf(m,k){ const s=selOf(k), p=probOf(m.home,m.away,s.f), margin=s.g==='cs'?.85:.9; return clamp(r2(margin/Math.max(p,1e-4)),1.05,k&&k.startsWith('cs:')?80:60); }
 const BGROUPS=[['res','Maç sonucu',['res:1','res:X','res:2']],['dc','Çifte şans',['dc:1X','dc:12','dc:X2']],['btts','Karşılıklı gol',['btts:Y','btts:N']],
- ['ou','Alt / Üst',['ou15:U','ou15:O','ou25:U','ou25:O','ou35:U','ou35:O','ou45:U','ou45:O']],['hc','Handikap & takım golü',['hh:H','hh:A','hg:O','ag:O','oe:T','oe:C']],['comb','Kombine',['c1:Y','c2:Y','cb:Y']],['cs','Doğru skor',null]];
+ ['ou','Alt / Üst',['ou15:U','ou15:O','ou25:U','ou25:O','ou35:U','ou35:O','ou45:U','ou45:O']],['hc','Handikap & takım golü',['hh:H','hh:A','hg:O','ag:O','oe:T','oe:C']],['comb','Kombine',['c1:Y','c2:Y','cb:Y']],
+ ['tg','Takım golü',['tg:h05','tg:h15','tg:a05','tg:a15']],['csheet','Gol yemeden bitirir',['csheet:H','csheet:A']],['wtn','Gol yemeden kazanır',['wtn:H','wtn:A']],['gr','Toplam gol aralığı',['gr:01','gr:23','gr:4p']],['margin','Galibiyet farkı',['md:H1','md:H2','md:A1','md:A2']],['cs','Doğru skor',null]];
 function topScores(m,n=12){ const {G}=grid(m.home,m.away), a=[]; for(let i=0;i<=5;i++) for(let j=0;j<=5;j++) a.push([`cs:${i}-${j}`,G[i][j]]); return a.sort((x,y)=>y[1]-x[1]).slice(0,n).map(x=>x[0]); }
 
 function placeBet(club,mid,pick,stake){
@@ -1917,7 +1931,7 @@ const ACC={[ROM]:{name:'Fabrizio Romano',col:'#0f766e',para:1},[YAG]:{name:'Yağ
  [SPK]:{name:'Spiker Kerem',col:'#c2410c'},[VAR]:{name:'VAR Odası',col:'#111827'},[STA]:{name:'İstatistik Abi',col:'#0e7490'},[MNJ]:{name:'Menajer Mert',col:'#a16207'},[EMK]:{name:'Emekli Golcü Ferit',col:'#78716c'},[MZH]:{name:'Tribün Mizahı',col:'#db2777'},[FRM]:{name:'Forma Dükkanı',col:'#15803d'}};
 /* taraftar havuzu: [kullanıcı adı, görünen ad, kulüp (boşsa tarafsız)] */
 const FANDB=[['@tribun_adami','Kemal Yıldız'],['@kaleci_kemal','Kaleci Kemal'],['@ofsayt_hakem','Ofsayt Orhan'],['@golcu_ali','Ali Golcü'],['@derbi_delisi','Derbi Delisi'],['@orta_saha_mimari','Selin A.'],['@fileleri_salla','Berk Tunç'],['@forma_koleksiyoncu','Koleksiyoncu Zeki'],['@gece_maci','Gece Maçı'],['@ceyda_futbol','Ceyda Kara'],['@tatli_sert','Tatlı Sert'],['@mehmet_kanat','Mehmet Kanat'],['@dalya_sahada','Dalya'],['@topcu_baba','Topçu Baba'],['@kupa_hasreti','Kupa Hasreti'],['@yan_hakem_burak','Burak Yan Hakem'],['@zeynep_tribun','Zeynep Tribünde'],['@libero_cem','Libero Cem'],['@pas_ustasi','Pas Ustası'],['@fifa_gecesi','FIFA Gecesi'],
- ['@demirkafa_01','Demirkafa','demir'],['@kirmizi_siyah_d','Kırmızı Siyah D.','demir'],['@demirin_sesi','Demir’in Sesi','demir'],['@emir_ordusu','Emir Ordusu','emir'],['@mavi_sari_e','Mavi Sarı Ece','emir'],['@sampiyon_emir','Şampiyon Emir','emir'],['@tugra_yesil','Yeşil Tuğra','tugra'],['@yesil_beyaz_t','Yeşil Beyaz T.','tugra'],['@tugra_bayrak','Tuğra Bayrağı','tugra'],['@yigit_leri','Yiğit’ler','yigit'],['@mor_turuncu_y','Mor Turuncu Y.','yigit'],['@yigit_kalesi','Yiğit Kalesi','yigit']];
+ ['@demirkafa_01','Demirkafa','demir'],['@kirmizi_siyah_d','Kırmızı Siyah D.','demir'],['@demirin_sesi','Demir’in Sesi','demir'],['@emir_ordusu','Emir Ordusu','emir'],['@mavi_sari_e','Mavi Sarı Ece','emir'],['@sampiyon_emir','Şampiyon Emir','emir'],['@tugra_yesil','Yeşil Kaya','tugra'],['@yesil_beyaz_t','Yeşil Beyaz T.','tugra'],['@tugra_bayrak','Kaya Bayrağı','tugra'],['@yigit_leri','Yiğit’ler','yigit'],['@mor_turuncu_y','Mor Turuncu Y.','yigit'],['@yigit_kalesi','Yiğit Kalesi','yigit']];
 const FNAME={}; FANDB.forEach(f=>FNAME[f[0]]=f[1]); CIDS.forEach(c=>{ FNAME[TRIB[c]]=CL[c].name+' Tribünü'; });
 const FANS=FANDB.filter(f=>!f[2]).map(f=>f[0]);
 const fanFor=(seed,c)=>{ const pool=FANDB.filter(f=>!f[2]||f[2]===c).map(f=>f[0]); return pool[hsh(seed)%pool.length]; };
