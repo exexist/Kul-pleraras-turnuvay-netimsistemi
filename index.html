@@ -292,6 +292,26 @@ td.c,th.c{text-align:center} td.r,th.r{text-align:right}
 .rec{display:flex;flex-direction:column;gap:6px} .rec-v{font-family:var(--f-disp);font-weight:800;font-size:2rem;line-height:1;color:var(--accent)}
 @media (max-width:760px){.fc{width:150px}}
 
+/* Süper Toto */
+.toto-top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.toto-top .card{text-align:center;padding:14px 10px}
+.toto-top .kpi{align-items:center}
+.toto-top .kpi b{font-size:1.7rem}
+.tp{min-width:0;padding:8px 2px}
+.tp b{font-size:1.1rem}
+.tp span{font-size:.68rem;letter-spacing:.02em}
+.tp.dc span{font-size:.6rem}
+.toto-pas{font-size:.8rem;color:var(--mut);background:var(--bg2);border-radius:9px;padding:9px;text-align:center}
+.toto-cube{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 4px;border-radius:6px;background:var(--card2);border:1px solid var(--line);font-family:var(--f-disp);font-weight:800;font-size:.82rem;margin:2px 3px 0 0}
+.toto-cube.ok{background:color-mix(in srgb,var(--good) 22%,transparent);border-color:var(--good);color:var(--good)}
+.toto-cube.no{background:color-mix(in srgb,var(--bad) 18%,transparent);border-color:var(--bad);color:var(--bad)}
+.toto-cube.pas{opacity:.45}
+.toto-tier{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:.88rem}
+.toto-tier b{font-family:var(--f-disp);font-size:1.05rem;color:var(--accent)}
+.toto-res{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:.86rem}
+.toto-res .sc{font-family:var(--f-disp);font-weight:800;color:var(--accent)}
+@media(max-width:760px){.toto-top{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 .plist .prow{content-visibility:auto;contain-intrinsic-size:auto 56px}
 .tbl-wrap{contain:content}
 
@@ -418,7 +438,8 @@ const slotOrder = c => slotsOf(c).map((s,i)=>i).sort((a,b)=>GORD[slotsOf(c)[a].g
 const PEN = {LB:{RB:3,CB:4,CM:6,LW:5,RW:8,ST:10},RB:{LB:3,CB:4,CM:6,RW:5,LW:8,ST:10},CB:{LB:4,RB:4,CM:5,LW:9,RW:9,ST:10},
   CM:{CB:5,LB:6,RB:6,LW:3,RW:3,ST:5},LW:{RW:2,ST:3,CM:3,LB:5,RB:8,CB:9},RW:{LW:2,ST:3,CM:3,RB:5,LB:8,CB:9},ST:{LW:3,RW:3,CM:5,CB:10,LB:10,RB:10}};
 const DEFSET = {hideFake:1,fxClassic:0,derbyAt:38,derbyGate:1.5,evtRate:30,injRate:3,redRate:1.2,ffpLimit:40,ffpRate:30,taxFloor:80,taxRate:10,cupPrize:6,cupRunner:2,win:1,draw:.4,loss:.1,goal:.1,prize1:8,prize2:4,prize3:2,prize4:1,topScorerVal:5,topAssistVal:2,lastPenalty:3,
-  sellRate:80,premium:0,maxBet:2,confLow:30,drainStreak:.4,drainLow:.4,bankMax:40,bankRate:12,friendRate:6,aging:true,live:true,hatrickBonus:.5};
+  sellRate:80,premium:0,maxBet:2,confLow:30,drainStreak:.4,drainLow:.4,bankMax:40,bankRate:12,friendRate:6,aging:true,live:true,hatrickBonus:.5,
+  totoPrice:.5,totoSeed:5,totoWeeks:6,totoDcMult:.5,cornerOverBoost:1.35};
 const SEED = /*SEED*/null;
 const KEY = 'f17-lig-v1', UIKEY = 'f17-ui-v1';
 
@@ -439,10 +460,23 @@ const ovrCls = o => o>=90?'t1':o>=85?'t2':o>=80?'t3':'t4';
 const cname = c => c==='bank'?'Banka':c==null?'Serbest':(CL[c]?.name||c);
 const sv = (obj,k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 
+/* Süper Toto durum kalıcılığı (eski yedeklerde de güvenli) */
+function initToto(){
+  if(!S.set) S.set={};
+  if(S.set.totoPrice==null) S.set.totoPrice=.5;
+  if(S.set.totoSeed==null) S.set.totoSeed=5;
+  if(S.set.totoWeeks==null) S.set.totoWeeks=6;
+  if(S.set.totoDcMult==null) S.set.totoDcMult=.5;
+  if(!S.toto||typeof S.toto!=='object') S.toto={};
+  if(typeof S.toto.jp!=='number'||!isFinite(S.toto.jp)) S.toto.jp=S.set.totoSeed;
+  if(!Array.isArray(S.toto.rounds)) S.toto.rounds=[];
+  if(!S.toto.n) S.toto.n=1;
+}
+
 /* ================= DURUM ================= */
 let S, UI, ALL = new Map(), SQ = {}, HISTORY = [];
 const MEMO = new Map(); const memo = (k,fn)=>{ if(MEMO.has(k)) return MEMO.get(k); const v=fn(); MEMO.set(k,v); return v; };
-UI = Object.assign({club:'demir',theme:'',page:'ana',tab:{},sel:null,mk:{q:'',pos:'',own:'free',team:'',minOvr:0,maxVal:'',maxAge:'',sort:'ovr',n:60}},sv(null,UIKEY,{})); UI.likes=UI.likes||{};
+UI = Object.assign({club:'demir',theme:'',page:'ana',tab:{},sel:null,tp:{},mk:{q:'',pos:'',own:'free',team:'',minOvr:0,maxVal:'',maxAge:'',sort:'ovr',n:60}},sv(null,UIKEY,{})); UI.likes=UI.likes||{}; UI.tp=UI.tp||{};
 
 const shuf=a=>{ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 function fixtures(season,classic){
@@ -458,14 +492,15 @@ function fixtures(season,classic){
 function freshState(){
   const s={v:2,season:15,set:{...DEFSET},budget:{demir:48,emir:29,tugra:13,yigit:41},pl:{},custom:[],nextId:D.players.length,lineup:{},
     matches:fixtures(15),ledger:[],loans:[],spons:[],offers:[],transfers:[],news:[],
-    bets:[],conf:{demir:60,emir:75,tugra:55,yigit:55},confLog:[],titles:HIST.map((h,i)=>({season:i+1,club:h[0]})),log:[],seq:1,rumors:0};
+    bets:[],conf:{demir:60,emir:75,tugra:55,yigit:55},confLog:[],titles:HIST.map((h,i)=>({season:i+1,club:h[0]})),log:[],seq:1,rumors:0,
+    toto:{jp:DEFSET.totoSeed,rounds:[],n:1}};
   for(const c of CIDS) D.init[c].forEach(id=>{s.pl[id]={club:c}});
   return s;
 }
 function load(){
   const raw=sv(null,KEY,null);
   S = raw && raw.v===2 ? raw : (SEED&&SEED.v===2 ? JSON.parse(JSON.stringify(SEED)) : freshState());
-  S.set = Object.assign({},DEFSET,S.set); S.bets=S.bets||[]; ensureCrisis();
+  S.set = Object.assign({},DEFSET,S.set); S.bets=S.bets||[]; ensureCrisis(); initToto();
   rebuild();
   CIDS.forEach(c=>fixLineup(c));
   if(!raw&&!SEED){
@@ -609,7 +644,7 @@ function applyInterest(){
 
 /* ================= HABER ================= */
 function artFor(type,club,pid){ return {type,club,pid}; }
-const TAGS={derby:'DERBİ',brk:'SON DAKİKA',match:'MAÇ SONUCU',transfer:'TRANSFER',finance:'FİNANS',sponsor:'SPONSOR',rumor:'DEDİKODU',season:'SEZON',award:'ÖDÜL',lineup:'KADRO',preview:'MAÇ ÖNÜ',league:'LİG',crisis:'KRİZ',totw:"HAFTANIN 11'İ",bet:'BAHİS',cup:'KUPA',injury:'SAKATLIK',streak:'SERİ',interview:'RÖPORTAJ',analysis:'ANALİZ',power:'GÜÇ SIRALAMASI',poll:'ANKET',record:'REKOR',column:'KÖŞE',history:'TARİHTE BUGÜN',market:'PİYASA'};
+const TAGS={derby:'DERBİ',brk:'SON DAKİKA',match:'MAÇ SONUCU',transfer:'TRANSFER',finance:'FİNANS',sponsor:'SPONSOR',rumor:'DEDİKODU',season:'SEZON',award:'ÖDÜL',lineup:'KADRO',preview:'MAÇ ÖNÜ',league:'LİG',crisis:'KRİZ',totw:"HAFTANIN 11'İ",bet:'BAHİS',cup:'KUPA',injury:'SAKATLIK',streak:'SERİ',interview:'RÖPORTAJ',analysis:'ANALİZ',power:'GÜÇ SIRALAMASI',poll:'ANKET',record:'REKOR',column:'KÖŞE',history:'TARİHTE BUGÜN',market:'PİYASA',toto:'SÜPER TOTO'};
 function newsAdd(n,silent){
   const it={id:'n'+(S.seq++),t:Date.now(),type:n.type,title:n.title,body:n.body||'',club:n.club||null,pid:n.pid??null,big:!!n.big,totw:n.totw||null};
   S.news.unshift(it);
@@ -783,7 +818,7 @@ function applyMatch(id,d){
   const lead0=S.matches.some(x=>x.played&&x.season===m.season&&x.id!==id)?table()[0].c:null;
   if(!was) m.dby=heat(m.home,m.away)>=S.set.derbyAt?1:0;
   const hs=d.sc.filter(x=>P(x[0])?.club===m.home||x[2]===m.home).length; // bilgi amaçlı
-  Object.assign(m,{played:true,hg:d.hg,ag:d.ag,sc:d.sc,as:d.as}); MEMO.clear();
+  Object.assign(m,{played:true,hg:d.hg,ag:d.ag,sc:d.sc,as:d.as}); if('ht' in d){ if(d.ht) m.ht=d.ht; else delete m.ht; } if('st' in d){ if(d.st) m.st=d.st; else delete m.st; } MEMO.clear();
   const s=S.set, ref=m.id;
   [[m.home,m.hg,m.ag,m.away],[m.away,m.ag,m.hg,m.home]].forEach(([c,f,a,o])=>{
     const mu=confMult(c), base=r2((f>a?s.win:f===a?s.draw:s.loss)*mu);
@@ -796,6 +831,7 @@ function applyMatch(id,d){
   [m.home,m.away].forEach(c=>{ const dr=pressure(c,m); if(dr.amt>0){ pay(c,-dr.amt,`Taraftar baskısı: ${dr.why}`,'taraftar','dr'+m.id+c);
     if(!was) newsAdd({type:'crisis',club:c,title:`${cname(c)} tribünde baskı altında`,body:`${dr.why}. Kasadan ${money(dr.amt)} gitti.`}); } });
   settleBets(m);
+  settleToto(m);
   if(!was){
     rollInjuries(m);
     hat.forEach(([pid,n,c])=>bumpConf(c,1,`${P(pid)?.name||'Oyuncu'} hat-trick`));
@@ -813,8 +849,8 @@ function applyMatch(id,d){
 }
 function clearMatch(id){
   const m=S.matches.find(x=>x.id===id); if(!m) return 'Maç yok';
-  revertRef(m.id); revertRef('dr'+m.id+m.home); revertRef('dr'+m.id+m.away); S.bets.filter(b=>b.mid===m.id).forEach(b=>{ revertRef('bs'+b.id); b.status='open'; });
-  Object.keys(S.inj||{}).forEach(k=>{ if(String(S.inj[k].src).startsWith(m.id)) delete S.inj[k]; }); Object.assign(m,{played:false,hg:0,ag:0,sc:[],as:[]}); delete m.dby; if(S.evt) S.evt.open=S.evt.open.filter(e=>e.gen!==m.id); MEMO.clear(); return null;
+  revertRef(m.id); revertRef('dr'+m.id+m.home); revertRef('dr'+m.id+m.away); S.bets.filter(b=>b.mid===m.id).forEach(b=>{ revertRef('bs'+b.id); b.status='open'; }); revertTotoFor(m);
+  Object.keys(S.inj||{}).forEach(k=>{ if(String(S.inj[k].src).startsWith(m.id)) delete S.inj[k]; }); Object.assign(m,{played:false,hg:0,ag:0,sc:[],as:[]}); delete m.dby; delete m.ht; delete m.st; if(S.evt) S.evt.open=S.evt.open.filter(e=>e.gen!==m.id); MEMO.clear(); return null;
 }
 
 /* ================= TRANSFER ================= */
@@ -913,8 +949,10 @@ function endSeason(force){
   confPlan().forEach(x=>{ S.conf[x.c]=x.to; sum.lines.push(['Taraftar güveni',`${cname(x.c)} ${x.from} → ${x.to}`]); });
   S.confLog.unshift({t:Date.now(),c:champ,d:0,why:`Sezon ${sn} bitti, güven puanları yenilendi`,season:sn});
   if(S.set.aging) ALL.forEach(p=>{ S.pl[p.id]=Object.assign(S.pl[p.id]||{},{age:p.age+1}); });
-  S.cup=null; S.season=sn+1; S.matches.push(...fixtures(S.season,S.set.fxClassic));
+  initToto(); (S.toto.rounds||[]).forEach(r=>{ if(r.status==='open'){ r.coupons.forEach(c=>revertRef('tc'+c.id)); r.status='void'; r.result={voided:true,t:Date.now()}; } });
+  S.cup=null; S.season=sn+1; S.matches.push(...fixtures(S.season,S.set.fxClassic)); archiveOld(2); ensureToto();
   newsAdd({type:'brk',big:true,title:`Sezon ${S.season} başlıyor`,body:'Yeni fikstür hazır. Transfer, sponsor ve borç işlemleri açık.'});
+  newsAdd({type:'bet',title:'Bahis oranları yeni sezon verisiyle güncellendi',body:`Oranlar ${modelRows().length} maçın gol, rekabet geçmişi ve varsa korner/kart verisinden yeniden hesaplandı.`},true);
   UI.summary=sum; return null;
 }
 const s_ = x => +x;
@@ -926,6 +964,7 @@ const IC = {
   transfer:'M7 4l-4 4 4 4M3 8h14M17 20l4-4-4-4M21 16H7',
   maclar:'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',
   bahis:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 8h.01M16 8h.01M8 16h.01M16 16h.01M12 12h.01',
+  toto:'M4 4h16v16H4zM8 8h8M8 12h8M8 16h5M4 4l16 16',
   lig:'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3',
   sosyal:'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z',
   kupa:'M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1.1 1.2C7.8 18.7 7 20.2 7 22M14 14.7V17c0 .6.5 1 1.1 1.2 1.1.5 1.9 2 1.9 3.8M18 2H6v7a6 6 0 0 0 12 0z',
@@ -940,8 +979,8 @@ const IC = {
   x:'M18 6L6 18M6 6l12 12', plus:'M12 5v14M5 12h14'
 };
 const ic = (n,extra='') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}><path d="${IC[n]}"/></svg>`;
-const PAGES = [['ana','Ana Sayfa'],['kadro','Kadrolar'],['transfer','Transfer'],['maclar','Maçlar'],['kupa','Kupa'],['lig','Lig & Gol Krallığı'],['kars','Karşılaştırma'],['bahis','Bahis & Tahmin'],['finans','Finans & Borç'],['sponsor','Sponsorlar'],['haber','Haberler'],['sosyal','Sosyal Akış'],['kupalar','Şampiyonluk & Rekor'],['makara','Makara Lig'],['yonetim','Yönetim']];
-const SHORT = {makara:'Makara',kars:'Karşı',lig:'Lig',finans:'Finans',kupalar:'Tarihçe',bahis:'Bahis',ana:'Ana',kadro:'Kadro',maclar:'Maçlar'};
+const PAGES = [['ana','Ana Sayfa'],['kadro','Kadrolar'],['transfer','Transfer'],['maclar','Maçlar'],['kupa','Kupa'],['lig','Lig & Gol Krallığı'],['kars','Karşılaştırma'],['bahis','Bahis & Tahmin'],['toto','Süper Toto'],['finans','Finans & Borç'],['sponsor','Sponsorlar'],['haber','Haberler'],['sosyal','Sosyal Akış'],['kupalar','Şampiyonluk & Rekor'],['makara','Makara Lig'],['yonetim','Yönetim']];
+const SHORT = {makara:'Makara',kars:'Karşı',lig:'Lig',finans:'Finans',kupalar:'Tarihçe',bahis:'Bahis',toto:'Toto',ana:'Ana',kadro:'Kadro',maclar:'Maçlar'};
 
 function star(x,y,r,f){ let d=''; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r*.45:r; d+=(i?'L':'M')+(x+rr*Math.cos(a)).toFixed(1)+' '+(y+rr*Math.sin(a)).toFixed(1); } return `<path d="${d}Z" fill="${f}" stroke="#7a5600" stroke-width=".8"/>`; }
 function crest(c,s=40,stars=0){
@@ -1155,12 +1194,128 @@ function matchModalBody(){
    <div class="prob"><i style="width:${pr.h}%;background:${CL[m.home].c1}"></i><i style="width:${pr.d}%;background:var(--mut)"></i><i style="flex:1;background:${CL[m.away].c1}"></i></div>
    <div class="row" style="justify-content:space-between;font-size:.78rem;color:var(--mut);margin-top:-8px"><span>Tahmin %${pr.h}</span><span>Beraberlik %${pr.d}</span><span>%${pr.a}</span></div>
    <div class="grid g2" style="gap:20px">${side(m.home,'h','sh','ah')}${side(m.away,'a','sa','aa')}</div>
+   ${htPanel()}${statsPanel(m)}
    ${injPanel(m)}
    <div class="hint">Her oyuncuda sol sayaç gol, sağ sayaç asist. Atanmamış goller: ${un(mmGoals('h'),mm.hg)} / ${un(mmGoals('a'),mm.ag)}. Gol atanınca skor otomatik yükselir.</div>`;
 }
+
+const STK=[['gol','Gol'],['sut','Şut'],['isut','Kaleyi bulan şut'],['top','Topa sahip olma %'],['mud','Müdahale'],['faul','Faul'],['sari','Sarı kart'],['kirmizi','Kırmızı kart'],['sakat','Sakatlık'],['ofsayt','Ofsayt'],['korner','Korner'],['sisa','Şut isabet %'],['pisa','Pas isabet %']];
+const htText=()=>{ const h=UI.mm.ht; return (h&&h[0]!==''&&h[1]!=='')?`2. yarı skoru: <b>${UI.mm.hg-h[0]}-${UI.mm.ag-h[1]}</b>`:'İlk yarı skoru girilirse 2. yarı otomatik hesaplanır'; };
+function htPanel(){ const h=UI.mm.ht||['',''], f=i=>`<input type="number" min="0" max="30" data-mm-ht="${i}" value="${h[i]}" style="width:64px;text-align:center" aria-label="İlk yarı ${i?'deplasman':'ev'} golü">`;
+  return `<div class="card" style="margin-top:12px"><h3>İlk yarı skoru</h3><div class="row wrap">${f(0)}<b>-</b>${f(1)}<span class="mut" id="ht-sh" style="font-size:.85rem">${htText()}</span></div><div class="hint">İY / 2Y bahisleri bu skora göre sonuçlanır; girilmezse kuponlar iade edilir.</div></div>`; }
+function statsPanel(m){ const st=UI.mm.st, inp=(s,k)=>`<input type="number" min="0" max="100" data-mm-st="${s}:${k}" value="${st[s][k]??''}" style="width:68px;text-align:center">`;
+  return `<div class="card" style="margin-top:12px"><h3>Maç istatistikleri</h3><p class="mut" style="margin:0 0 8px;font-size:.85rem">FIFA 17 "Maç Bilgileri" ekran görüntüsünü yükle; skor, ilk yarı ve 12 istatistik otomatik yazılır. Görsel modeli yoksa yerel OCR + Groq metin modeli kullanılır. Golcüler ekranda varsa okunur, yoksa elle ata. Korner ve kart bahisleri bu verilerle sonuçlanır.</p>
+  <div class="row wrap"><input type="file" id="ss-file" accept="image/*"><button class="btn sm pri" data-act="ssRead">Ekran görüntüsünden oku</button><label class="chk"><input type="checkbox" id="ss-auto" ${UI.ssAuto!==false?'checked':''}> Otomatik kaydet</label></div><div class="mut" id="ss-msg" style="font-size:.85rem;margin:6px 0">${esc(UI.ssMsg||'')}</div>
+  <div class="tbl-wrap"><table><thead><tr><th class="r">${esc(cname(m.home))}</th><th style="text-align:center">İstatistik</th><th>${esc(cname(m.away))}</th></tr></thead><tbody>${STK.map(([k,l])=>`<tr><td class="r">${inp('h',k)}</td><td style="text-align:center">${l}</td><td>${inp('a',k)}</td></tr>`).join('')}</tbody></table></div></div>`; }
+const SSTEAM={kasimpasa:'emir',karabukspor:'yigit',konyaspor:'tugra',kayserispor:'demir'};
+const SSKEYS=['gol','sut','isut','top','mud','faul','sari','kirmizi','sakat','ofsayt','korner','sisa','pisa'];
+const SSP='Bu bir FIFA 17 "MAÇ BİLGİLERİ" istatistik ekranı. Soldaki sayılar sol takıma, sağdaki sayılar sağ takıma ait. SADECE şu JSON şemasını döndür: {"sol_takim":"","sag_takim":"","sol":{"gol":0,"sut":0,"isut":0,"top":0,"mud":0,"faul":0,"sari":0,"kirmizi":0,"sakat":0,"ofsayt":0,"korner":0,"sisa":0,"pisa":0},"sag":{...aynı anahtarlar}}. Anahtarlar: gol=Gol, sut=Şut, isut=Kaleyi Bulan Şut, top=Topa Sahip Olma %, mud=Müdahale, faul=Faul, sari=Sarı Kart, kirmizi=Kırmızı Kart, sakat=Sakatlık, ofsayt=Ofsayt, korner=Korner, sisa=Şut İsabet %, pisa=Pas İsabet %. Yüzdeleri % işareti olmadan sayı yaz. sol_takim/sag_takim: logodan tanıdığın kulüp (kasimpasa, karabukspor, konyaspor, kayserispor), tanıyamazsan "bilinmiyor". Varsa ilk yarı skorunu "iy":{"sol":0,"sag":0}, gol atan oyuncuları "golculer":[{"taraf":"sol","ad":"...","adet":1}] olarak ekle; yoksa null yaz. Okunamayan satırı null yaz.';
+function imgToJpeg(file,max=1100){ return new Promise((ok,no)=>{ const u=URL.createObjectURL(file), im=new Image(); im.onload=()=>{ const k=Math.min(1,max/im.width), c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg',.85)); }; im.onerror=()=>no(new Error('Görsel açılamadı')); im.src=u; }); }
+async function visionModel(){ if(UI.vm!==undefined) return UI.vm; let id=null; try{ const r=await fetch('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+getKey()}}); if(r.ok){ const ids=((await r.json()).data||[]).map(x=>x.id); id=ids.find(i=>/llama-4-scout|llama-4-maverick|vision/i.test(i))||null; } }catch(e){} return UI.vm=id; }
+async function ssVision(url){
+  const body={model:await visionModel(),temperature:0,max_tokens:700,messages:[{role:'user',content:[{type:'text',text:SSP},{type:'image_url',image_url:{url}}]}]};
+  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+getKey()},body:JSON.stringify(body)});
+  if(!r.ok) throw new Error('Groq '+r.status+': '+(await r.text()).slice(0,140));
+  const t=(await r.json()).choices?.[0]?.message?.content||'', m=t.match(/\{[\s\S]*\}/); if(!m) throw new Error('Yanıt çözülemedi'); return JSON.parse(m[0]);
+}
+const OCR_LBL={gol:/\bgol\b|\bgoi\b|skor/i,sut:/\bsut\b|shut|sot/i,isut:/isut|kaleyi|hedef/i,top:/topa|possession/i,mud:/mud|mudahale|tackle|save/i,faul:/faul|foul/i,sari:/sari|yellow/i,kirmizi:/kirmiz|red/i,sakat:/sakat|injury/i,ofsayt:/ofsayt|offside/i,korner:/korner|corner/i,sisa:/sisa|isabet/i,pisa:/pisa|pasisabet|\bpas\b/i};
+function parseOcr(text){
+  const lines=String(text||'').split('\n').map(s=>s.trim()).filter(Boolean), sol={}, sag={};
+  lines.forEach(l=>{ const t=trn(l); for(const k of SSKEYS){ if(sol[k]!=null) continue; const re=OCR_LBL[k]||new RegExp(k,'i'); if(re.test(t)||re.test(l)){ const n=l.match(/\d+/g); if(n&&n.length>=2){ sol[k]=+n[0]; sag[k]=+n[n.length-1]; } } } });
+  if(SSKEYS.every(k=>sol[k]!=null)) return {sol,sag};
+  // Son çare: yalnızca tam 13 satır varsa sırayla eşle. Fazla satır (skor, 90:00) varsa kaydırma yapma.
+  const rows=lines.map(l=>l.match(/\d+/g)).filter(a=>a&&a.length>=2).map(a=>[+a[0],+a[a.length-1]]);
+  if(rows.length===13) SSKEYS.forEach((k,i)=>{ if(sol[k]==null){ sol[k]=rows[i][0]; sag[k]=rows[i][1]; } });
+  return Object.keys(sol).length?{sol,sag}:null;
+}
+async function ssOcrRaw(url){
+  if(!window.Tesseract) await new Promise((ok,no)=>{ const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js'; sc.onload=ok; sc.onerror=()=>no(new Error('OCR kütüphanesi yüklenemedi')); document.head.appendChild(sc); });
+  const im=await new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=url; });
+  const c=document.createElement('canvas'), sc=Math.max(1,1600/im.width); c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
+  const x=c.getContext('2d'); x.drawImage(im,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height), p=d.data;
+  for(let i=0;i<p.length;i+=4){ const g=.299*p[i]+.587*p[i+1]+.114*p[i+2], v=g>150?255:0; p[i]=p[i+1]=p[i+2]=v; }
+  x.putImageData(d,0,0);
+  const r=await Tesseract.recognize(c.toDataURL('image/png'),'eng',{tessedit_pageseg_mode:'6'});
+  return (r.data&&r.data.text||'');
+}
+async function ssOcr(url){ return parseOcr(await ssOcrRaw(url)); }
+/* Görsel modeli kapandığı için OCR ham metnini Groq'un çalışan METİN modeliyle şemaya çevirir. */
+async function structureOcr(raw){
+  const key=getKey(); if(!key) throw new Error('NOKEY');
+  const sys='Sen FIFA 17 "MAÇ BİLGİLERİ" ekranının OCR metnini yapılandırıyorsun. Yazım hatalı olabilir. SADECE geçerli JSON döndür, başka metin yazma.';
+  const user=SSP+'\n\nAşağıda ekran görüntüsünden Tesseract OCR ile çıkarılan HAM METİN var. Satırları ve rakamları kullanarak şemayı doldur. Okunamayan alanları null yaz. METİN:\n'+String(raw||'').slice(0,6000);
+  const call=async(md,nojson)=>{
+    const body={model:md,messages:[{role:'system',content:sys},{role:'user',content:user}],temperature:0,max_tokens:700};
+    if(!nojson) body.response_format={type:'json_object'};
+    const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(r.status===401) throw new Error('Groq anahtarı geçersiz (401)');
+    if(r.status===429) throw new Error('Groq ücretsiz limiti doldu (429)');
+    if(!r.ok){
+      if(r.status===404&&!nojson) return null;
+      if(r.status===400&&!nojson) return call(md,true);
+      throw new Error('Groq '+r.status);
+    }
+    const t=(await r.json()).choices?.[0]?.message?.content||'', mm=t.match(/\{[\s\S]*\}/);
+    if(!mm) throw new Error('JSON yanıt alınamadı'); return JSON.parse(mm[0]);
+  };
+  const md=lsGet(GM)||DEFMODEL; let d=await call(md,false);
+  if(!d){ const m=await groqModels(); if(!m||m===md) throw new Error('Uygun metin modeli yok (404)'); lsSet(GM,m); d=await call(m,false); }
+  return d;
+}
+const trn=x=>String(x||'').toLowerCase().replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').replace(/[^a-z]/g,'');
+const numOf=v=>(v==null||v===''||isNaN(+v))?undefined:Math.round(+v);
+function applyShot(d,m){
+  const mm=UI.mm; let L=d.sol||{}, R=d.sag||{}; const lt=SSTEAM[trn(d.sol_takim)], rt=SSTEAM[trn(d.sag_takim)]; let swap=false, note='';
+  if(rt===m.home||lt===m.away) swap=true; else if(lt===m.home||rt===m.away) swap=false;
+  else{ swap=numOf(L.gol)===mm.ag&&numOf(R.gol)===mm.hg&&mm.hg!==mm.ag; note=' Takım logosu tanınmadı, sol=ev sahibi varsayıldı.'; }
+  if(swap) [L,R]=[R,L];
+  ['h','a'].forEach((x,i)=>{ const o=i?R:L; STK.forEach(([k])=>{ const v=numOf(o[k]); if(v===undefined) delete mm.st[x][k]; else mm.st[x][k]=v; }); });
+  if(d.iy){ const a=numOf(d.iy.sol), b=numOf(d.iy.sag); if(a!=null&&b!=null&&a<=mm.hg&&b<=mm.ag) mm.ht=[a,b]; }
+  const gh=numOf(L.gol), ga=numOf(R.gol); let warn='';
+  if(gh!==undefined&&ga!==undefined){ if(mm.hg===0&&mm.ag===0&&(gh||ga)){ mm.hg=gh; mm.ag=ga; warn=` Skor ${gh}-${ga} olarak dolduruldu.`; } else if(gh!==mm.hg||ga!==mm.ag) warn=` ⚠ Görseldeki skor ${gh}-${ga}, girdiğin skor ${mm.hg}-${mm.ag}.`; }
+  return (swap?' Sol/sağ takım yer değiştirdi.':'')+note+warn;
+}
+function ssAutoSave(m,d){
+  const mm=UI.mm, sc=[];
+  ((d&&d.golculer)||[]).forEach(g=>{
+    const side=g.taraf==='sag'?'a':'h', club=side==='h'?m.home:m.away, q=trn(g.ad);
+    const p=q&&(SQ[club]||[]).find(x=>{ const n=trn(x.name); return n.includes(q)||q.includes(n); });
+    if(p) sc.push([p.id,Math.max(1,Math.round(+g.adet||1)),club]);
+  });
+  if(sc.length>mm.hg+mm.ag) return 'Golcü sayısı skoru aşıyor, otomatik kaydetmedim';
+  let ht=null;
+  if(mm.ht&&mm.ht[0]!==''&&mm.ht[1]!==''){ ht=[+mm.ht[0],+mm.ht[1]]; if(ht[0]>mm.hg||ht[1]>mm.ag) return 'İY skoru finali aşıyor, otomatik kaydetmedim'; }
+  const st={h:{},a:{}}; ['h','a'].forEach(x=>STK.forEach(([k])=>{ const v=mm.st[x][k]; if(typeof v==='number'&&!isNaN(v)) st[x][k]=v; }));
+  const payload={hg:mm.hg,ag:mm.ag,sc,as:[],inj:mm.inj||[],ht,st:(Object.keys(st.h).length||Object.keys(st.a).length)?st:null};
+  if(mut(()=>applyMatch(m.id,payload))){ closeModal(); toast(`${cname(m.home)} ${mm.hg}-${mm.ag} ${cname(m.away)}`,'Ekran görüntüsünden kaydedildi','good'); return null; }
+  return 'Maç kaydedilemedi';
+}
+async function ssRead(){
+  const say=t=>{ UI.ssMsg=t; const e=$('#ss-msg'); if(e) e.textContent=t; }, f=$('#ss-file')?.files?.[0], m=S.matches.find(x=>x.id===UI.mm.id);
+  if(!f){ say('Önce bir ekran görüntüsü seç.'); return; }
+  try{
+    say('Görsel hazırlanıyor…'); const url=await imgToJpeg(f); let d=null,how='';
+    const vm=await visionModel();
+    if(vm){ try{ say('Görsel modeli okuyor…'); d=await ssVision(url); how='Groq görsel modeli'; }catch(e){ d=null; } }
+    if(!d){
+      say('Yerel OCR yapılıyor…'); let raw;
+      try{ raw=await ssOcrRaw(url); }catch(e){ throw new Error('OCR hatası: '+e.message); }
+      const local=parseOcr(raw);
+      if(getKey()){ try{ say('Metin yapılandırılıyor…'); d=await structureOcr(raw); how='OCR + Groq metin modeli'; }catch(e){ /* yerel ayrıştırmaya düş */ } }
+      if(!d){ d=local; how='OCR (yaklaşık)'; }
+      else if(local){ ['sol','sag'].forEach(s=>{ if(!d[s]) d[s]={}; SSKEYS.forEach(k=>{ if(d[s][k]==null&&local[s]&&local[s][k]!=null) d[s][k]=local[s][k]; }); }); if(d.iy==null&&local.iy) d.iy=local.iy; }
+      if(!d) throw new Error('Ekran okunamadı. Değerleri elle yazabilirsin.');
+    }
+    const extra=applyShot(d,m); UI.ssMsg='✓ '+how+' ile okundu.'+extra;
+    if($('#ss-auto')?.checked!==false){ const err=ssAutoSave(m,d); if(err) UI.ssMsg+=' ⚠ '+err; }
+    else UI.ssMsg+=' Kontrol edip kaydet.';
+    const e=$('#ss-msg'); if(e) e.textContent=UI.ssMsg;
+  }catch(e){ say('Hata: '+e.message); }
+}
 function openMatch(id){
   const m=S.matches.find(x=>x.id===id); const mp=a=>{const o={};a.forEach(([i,n])=>o[i]=n);return o};
-  UI.mm={id,hg:m.hg,ag:m.ag,sh:{},sa:{},ah:{},aa:{},inj:Object.keys(S.inj||{}).filter(k=>S.inj[k].src===id+'*').map(k=>({pid:+k,k:S.inj[k].why==='Kırmızı kart'?'red':'inj',left:S.inj[k].left}))};
+  UI.ssMsg=''; UI.mm={id,hg:m.hg,ag:m.ag,sh:{},sa:{},ah:{},aa:{},st:JSON.parse(JSON.stringify(m.st||{h:{},a:{}})),ht:m.ht?[...m.ht]:null,inj:Object.keys(S.inj||{}).filter(k=>S.inj[k].src===id+'*').map(k=>({pid:+k,k:S.inj[k].why==='Kırmızı kart'?'red':'inj',left:S.inj[k].left}))};
   m.sc.forEach(([i,n,c])=>{ (c===m.home?UI.mm.sh:UI.mm.sa)[i]=n }); m.as.forEach(([i,n,c])=>{ (c===m.home?UI.mm.ah:UI.mm.aa)[i]=n });
   openModal({title:`Hafta ${m.week}: ${esc(cname(m.home))} - ${esc(cname(m.away))}`,wide:true,body:matchModalBody(),foot:`<button class="btn" data-act="close">Vazgeç</button><button class="btn pri" data-act="saveMatch">${m.played?'Güncelle':'Sonucu kaydet'}</button>`,nofocus:true});
 }
@@ -1260,7 +1415,7 @@ function trophyTab(){
 }
 
 /* ---- YÖNETİM ---- */
-const SETFIELDS=[['win','Galibiyet geliri'],['draw','Beraberlik geliri'],['loss','Mağlubiyet geliri'],['goal','Gol başına bonus'],['hatrickBonus','Hat-trick primi'],['prize1','Şampiyon ödülü'],['prize2','2. sıra ödülü'],['prize3','3. sıra ödülü'],['prize4','4. sıra ödülü'],['topScorerVal','Gol kralı değer artışı'],['topAssistVal','Asist kralı değer artışı'],['lastPenalty','Sonuncu oyuncu değer kaybı'],['maxBet','Maç başı en yüksek bahis'],['ffpLimit','FFP net harcama limiti'],['ffpRate','FFP ceza oranı (%)'],['taxFloor','Servet vergisi kasa eşiği'],['taxRate','Servet vergisi oranı (%)'],['hideFake','Dolgu (uydurma) oyuncuları pazarda gizle (1=evet, 0=göster)'],['fxClassic','Sabit klasik fikstür (1=evet, 0=her sezon karışık)'],['derbyAt','Derbi husumet eşiği (0-100)'],['derbyGate','Derbi gate geliri'],['evtRate','Olay kartı olasılığı (% / maç / kulüp)'],['cupPrize','Kupa şampiyonu ödülü'],['cupRunner','Kupa finalisti ödülü'],['confLow','Baskı güven eşiği'],['drainStreak','Galibiyetsiz seri kesintisi (maç başı)'],['drainLow','Düşük güven kesintisi (maç başı)'],['sellRate','Piyasaya satış oranı (%)'],['premium','Transfer primi (%)'],['bankMax','Banka borç limiti'],['bankRate','Banka faizi (%)'],['friendRate','Arkadaş borcu faizi (%)']];
+const SETFIELDS=[['win','Galibiyet geliri'],['draw','Beraberlik geliri'],['loss','Mağlubiyet geliri'],['goal','Gol başına bonus'],['hatrickBonus','Hat-trick primi'],['prize1','Şampiyon ödülü'],['prize2','2. sıra ödülü'],['prize3','3. sıra ödülü'],['prize4','4. sıra ödülü'],['topScorerVal','Gol kralı değer artışı'],['topAssistVal','Asist kralı değer artışı'],['lastPenalty','Sonuncu oyuncu değer kaybı'],['maxBet','Maç başı en yüksek bahis'],['totoPrice','Süper Toto kolon fiyatı (€M)'],['totoSeed','Süper Toto başlangıç ikramiyesi (€M)'],['totoWeeks','Süper Toto turu kaç hafta'],['totoDcMult','Çifte şans fiyat artışı (0,5 = %50 / seçim)'],['cornerOverBoost','Korner Üst oran çarpanı (1,35 = %35 fazla)'],['ffpLimit','FFP net harcama limiti'],['ffpRate','FFP ceza oranı (%)'],['taxFloor','Servet vergisi kasa eşiği'],['taxRate','Servet vergisi oranı (%)'],['hideFake','Dolgu (uydurma) oyuncuları pazarda gizle (1=evet, 0=göster)'],['fxClassic','Sabit klasik fikstür (1=evet, 0=her sezon karışık)'],['derbyAt','Derbi husumet eşiği (0-100)'],['derbyGate','Derbi gate geliri'],['evtRate','Olay kartı olasılığı (% / maç / kulüp)'],['cupPrize','Kupa şampiyonu ödülü'],['cupRunner','Kupa finalisti ödülü'],['confLow','Baskı güven eşiği'],['drainStreak','Galibiyetsiz seri kesintisi (maç başı)'],['drainLow','Düşük güven kesintisi (maç başı)'],['sellRate','Piyasaya satış oranı (%)'],['premium','Transfer primi (%)'],['bankMax','Banka borç limiti'],['bankRate','Banka faizi (%)'],['friendRate','Arkadaş borcu faizi (%)']];
 PAGE.yonetim = ()=>{
   const t=curTab('yonetim','sezon'); let body='';
   if(t==='sezon'){
@@ -1287,7 +1442,7 @@ PAGE.yonetim = ()=>{
   if(t==='ayar') body=`<div class="card"><h3>Gelir ve kurallar</h3><div class="grid g3">${SETFIELDS.map(([k,l])=>`<div class="field"><label for="st-${k}">${l}</label><input type="number" step="0.1" id="st-${k}" data-set="${k}" value="${S.set[k]}"></div>`).join('')}</div>
      <div class="row wrap" style="margin-top:16px"><label class="row"><input type="checkbox" id="st-aging" data-set-bool="aging" ${S.set.aging?'checked':''}> Sezon sonu tüm oyuncular 1 yaş büyüsün</label><label class="row"><input type="checkbox" id="st-live" data-set-bool="live" ${S.set.live?'checked':''}> Canlı dedikodu haberleri</label></div>
      <div class="row" style="margin-top:14px"><button class="btn pri" data-act="saveSet">Ayarları kaydet</button><button class="btn" data-act="resetSet">Varsayılana dön</button></div></div>`;
-  if(t==='veri') body=`<div class="grid g2"><div class="card"><h3>Yedek al</h3><p class="mut" style="margin-top:0">Tüm lig verisi (maçlar, transferler, defter, haberler, bahisler…) tek dosyada. Dosyayı indir, güvenli bir yere sakla; başka cihazda ya da veri kaybında "Yedeği yükle" ile devam et. Son yedeğin: <b>${esc(UI.lastBackup||'henüz alınmadı')}</b></p><div class="row wrap"><button class="btn pri" data-act="dlBackup">Yedeği dosya olarak indir (.json)</button><button class="btn" data-act="copyExp">Metin olarak kopyala</button></div><details style="margin-top:12px"><summary class="mut" style="cursor:pointer">Yedek metnini göster</summary><textarea id="exp" readonly aria-label="Yedek verisi" style="margin-top:8px"></textarea></details></div>
+  if(t==='veri') body=`<div class="grid g2"><div class="card"><h3>Eski sezonları arşivle</h3><p class="mut" style="margin-top:0">Son 2 sezon dışındaki maçlar, bahisler ve defter kayıtları özetlenip tek satırlık arşive taşınır. Oranlar ve rekabet geçmişi bozulmaz, dosya ve senkron boyutu küçülür. Sezon bitince otomatik çalışır. Şu an veri ~${Math.round(JSON.stringify(S).length/1024)} KB, arşiv ${(S.arch||[]).length} maç.</p><button class="btn pri" data-act="archive">Şimdi arşivle</button></div><div class="card"><h3>Yedek al</h3><p class="mut" style="margin-top:0">Tüm lig verisi (maçlar, transferler, defter, haberler, bahisler…) tek dosyada. Dosyayı indir, güvenli bir yere sakla; başka cihazda ya da veri kaybında "Yedeği yükle" ile devam et. Son yedeğin: <b>${esc(UI.lastBackup||'henüz alınmadı')}</b></p><div class="row wrap"><button class="btn pri" data-act="dlBackup">Yedeği dosya olarak indir (.json)</button><button class="btn" data-act="copyExp">Metin olarak kopyala</button></div><details style="margin-top:12px"><summary class="mut" style="cursor:pointer">Yedek metnini göster</summary><textarea id="exp" readonly aria-label="Yedek verisi" style="margin-top:8px"></textarea></details></div>
      <div class="card"><h3>Yedeği yükle</h3><p class="mut" style="margin-top:0">İndirdiğin yedek dosyasını seç ya da metni yapıştır. Yükleme sonrası "Son işlemi geri al" ile eski haline dönebilirsin.</p><div class="row wrap"><input type="file" id="imp-f" accept=".json,.txt,application/json,text/plain" hidden><button class="btn pri" data-act="pickFile">Dosyadan yükle</button></div><textarea id="imp" placeholder="…ya da yedek metnini buraya yapıştır" aria-label="Yedek yükle" style="margin-top:10px"></textarea><div class="row wrap" style="margin-top:10px"><button class="btn" data-act="importData">Metinden yükle</button></div>
      <hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Canlı senkron</h3><p class="mut" style="margin-top:0" id="syncInfo">${syncText()}</p><div class="row wrap"><button class="btn" data-act="syncPush">Yerel veriyi sunucuya gönder</button><button class="btn" data-act="syncPull">Sunucudan yeniden çek</button></div>
      <hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Sıfırla</h3><p class="mut" style="margin-top:0">Tüm değişiklikleri siler, başlangıç kadrolarına döner.</p><div class="row wrap"><button class="btn bad" data-act="resetAll">Her şeyi sıfırla</button></div></div></div>`;
@@ -1423,8 +1578,11 @@ const A = {
     if(mmGoals('h')>mm.hg||mmGoals('a')>mm.ag){ toast('Golcülerin toplamı skoru aşıyor','Skoru yükselt ya da golü azalt','bad'); return; }
     const mk=(o,c)=>Object.keys(o).map(i=>[+i,o[i],c]);
     const d={hg:+mm.hg,ag:+mm.ag,sc:[...mk(mm.sh,m.home),...mk(mm.sa,m.away)],as:[...mk(mm.ah,m.home),...mk(mm.aa,m.away)],inj:mm.inj||[]};
+    const ht=mm.ht&&mm.ht[0]!==''&&mm.ht[1]!==''?[+mm.ht[0],+mm.ht[1]]:null; if(ht&&(ht[0]>d.hg||ht[1]>d.ag)){ toast('İlk yarı skoru final skoru aşıyor','','bad'); return; }
+    d.ht=ht; const st={h:{},a:{}}; ['h','a'].forEach(x=>STK.forEach(([k])=>{ const v=mm.st[x][k]; if(typeof v==='number'&&!isNaN(v)) st[x][k]=v; })); d.st=(Object.keys(st.h).length||Object.keys(st.a).length)?st:null;
     if(mut(()=>applyMatch(mm.id,d))){ closeModal(); toast(`${cname(m.home)} ${d.hg}-${d.ag} ${cname(m.away)}`,'Gelirler işlendi','good'); } },
-  delmatch:el=>mut(()=>clearMatch(el.dataset.id)),
+  delmatch:el=>mut(()=>clearMatch(el.dataset.id)), ssRead:()=>ssRead(),
+  archive:()=>{ const b=JSON.stringify(S).length; if(mut(()=>archiveOld(2))) toast('Arşivlendi',`${Math.round(b/1024)} KB → ${Math.round(JSON.stringify(S).length/1024)} KB`,'good'); },
   loan:()=>{ const b=$('#lb').value, l=$('#ll').value, a=+$('#la').value, r=+$('#lr').value;
     if(b===l){ toast('Kulüp kendine borç veremez','','bad'); return; } if(mut(()=>takeLoan(b,l,a,r,$('#ln').value))) toast(`${money(a)} borç işlendi`,cname(b),'good'); },
   repay:el=>{ const v=+$('#rp-'+el.dataset.id).value; if(mut(()=>repay(el.dataset.id,v))) toast('Ödeme yapıldı',money(v),'good'); },
@@ -1457,6 +1615,11 @@ const A = {
   bet:el=>{ const mid=el.dataset.m, pk=el.dataset.pk, st=+($('#st-'+mid)?.value||0); if(mut(()=>placeBet(UI.club,mid,pk,st))) toast('Kupon yapıldı',`${selOf(pk).pl} · ${money(st)}`,'good'); },
   bgrp:el=>{ UI.bg=el.dataset.k; render(); },
   cancelBet:el=>{ mut(()=>cancelBet(el.dataset.id)); },
+  totoPick:el=>{ UI.tp[el.dataset.m]=el.dataset.pk; render(); },
+  totoBuy:()=>{ if(mut(()=>buyTotoColumn(UI.club))){ const r=totoRound(), cost=r&&r.coupons[0]?r.coupons[0].cost:S.set.totoPrice; toast('Süper Toto kuponu alındı',`${money(cost)} · ${cname(UI.club)}`,'good'); } },
+  totoRandom:()=>{ totoRandom(); render(); },
+  totoClear:()=>{ UI.tp={}; render(); },
+  totoCancel:el=>{ if(mut(()=>cancelTotoCoupon(el.dataset.id))) toast('Kupon iptal edildi','Ücret iade edildi','good'); },
   saveXi:()=>saveXi(),
   mmInjAdd:()=>{ const pid=+$('#inj-p').value, k=$('#inj-k').value, left=+$('#inj-n').value; UI.mm.inj=(UI.mm.inj||[]).filter(x=>x.pid!==pid); UI.mm.inj.push({pid,k,left}); refreshMatchModal(); },
   mmInjDel:el=>{ UI.mm.inj.splice(+el.dataset.i,1); refreshMatchModal(); },
@@ -1485,6 +1648,7 @@ const A = {
 };
 document.addEventListener('click',e=>{ const el=e.target.closest('[data-act]'); if(!el||el.disabled) return; const f=A[el.dataset.act]; if(f){ e.preventDefault(); f(el,e); } });
 document.addEventListener('change',e=>{ const t=e.target;
+  if(t.id==='ss-auto'){ UI.ssAuto=t.checked; return; }
   if(t.id==='imp-f'&&t.files&&t.files[0]){ const f=t.files[0], r=new FileReader(); r.onload=()=>importText(String(r.result||'')); r.onerror=()=>toast('Dosya okunamadı','','bad'); r.readAsText(f); t.value=''; return; }
   if(t.dataset.actChange==='season'){ UI.viewSeason=+t.value; render(); }
   if(t.dataset.actChange==='cmp'){ UI.cmp=UI.cmp||['demir','emir']; UI.cmp[+t.dataset.i]=t.value; if(UI.cmp[0]===UI.cmp[1]) UI.cmp[1-(+t.dataset.i)]=CIDS.find(c=>c!==t.value); render(); }
@@ -1500,6 +1664,8 @@ document.addEventListener('input',e=>{ const t=e.target;
   if(t.dataset.ap!==undefined){ UI.apq=t.value; $('#ap-res').innerHTML=apResults(); }
   if(t.dataset.buy!==undefined){ $('#by-info').innerHTML=buyInfo(); }
   if(t.dataset.mmScore){ UI.mm[t.dataset.mmScore]=Math.max(0,+t.value||0); }
+  if(t.dataset.mmHt!==undefined){ const mm=UI.mm; mm.ht=mm.ht||['','']; mm.ht[+t.dataset.mmHt]=t.value===''?'':Math.max(0,Math.floor(+t.value)); const e=$('#ht-sh'); if(e) e.innerHTML=htText(); }
+  if(t.dataset.mmSt){ const [x,k]=t.dataset.mmSt.split(':'); if(t.value==='') delete UI.mm.st[x][k]; else UI.mm.st[x][k]=Math.max(0,+t.value); }
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#ov')) closeModal(); });
 /* sürükle-bırak */
@@ -1658,27 +1824,48 @@ function h2hTab(){
 
 /* ================= ORAN MODELİ (arşiv maçları + bu sezon) ================= */
 const HISTM = (D.hist||[]).map(r=>[CIDS[r[0]],r[1],r[2],CIDS[r[3]]]);
-const archiveMatches = ()=>HISTM.map(([h,x,y,a],i)=>({id:'a'+i,season:0,week:0,home:h,away:a,hg:x,ag:y,played:true,sc:[],as:[]}));
+const archiveMatches = ()=>[...HISTM.map(([h,x,y,a],i)=>({id:'a'+i,season:0,week:0,home:h,away:a,hg:x,ag:y,played:true,sc:[],as:[]})),...(S.arch||[]).map((r,i)=>({id:'r'+i,season:r[4],week:0,home:CIDS[r[0]],away:CIDS[r[3]],hg:r[1],ag:r[2],played:true,sc:[],as:[]}))];
+function archiveOld(keep=2){
+  const lim=S.season-keep; if(lim<1) return `Arşivlenecek eski sezon yok (en az ${keep+1}. sezon gerekir)`;
+  S.arch=S.arch||[]; S.stAgg=S.stAgg||{}; S.htAgg=S.htAgg||{g1:0,g:0};
+  S.matches.filter(m=>m.season<=lim&&m.played).forEach(m=>{
+    S.arch.push([CIDS.indexOf(m.home),m.hg,m.ag,CIDS.indexOf(m.away),m.season]);
+    if(m.ht){ S.htAgg.g1+=m.ht[0]+m.ht[1]; S.htAgg.g+=m.hg+m.ag; }
+    if(m.st&&m.st.h&&m.st.a) [['h',m.home,'a'],['a',m.away,'h']].forEach(([x,c,o])=>{ const p=m.st[x],q=m.st[o]; if(typeof p.korner!=='number'||typeof q.korner!=='number') return; const a=S.stAgg[c]=S.stAgg[c]||{n:0,cf:0,ca:0,cd:0,rd:0}; a.n++; a.cf+=p.korner; a.ca+=q.korner; a.cd+=(p.sari||0)+(p.kirmizi||0); a.rd+=p.kirmizi||0; });
+  });
+  S.matches=S.matches.filter(m=>m.season>lim);
+  S.bets=S.bets.filter(b=>b.season>lim||b.status==='open');
+  if(S.toto&&Array.isArray(S.toto.rounds)){ const keepR=S.toto.rounds.filter(r=>r.season>lim||r.status==='open'); S.toto.rounds=keepR.slice(0,10); }
+  const keepL=[], grp={}; S.ledger.forEach(l=>{ if(l.season>lim) keepL.push(l); else { const k=`${l.season}|${l.club}|${l.cat}`, g=grp[k]=grp[k]||{season:l.season,club:l.club,cat:l.cat,amt:0,t:0}; g.amt+=l.amt; g.t=Math.max(g.t,l.t||0); } });
+  Object.keys(grp).forEach(k=>{ const g=grp[k]; keepL.push({id:'ar'+k.replace(/\|/g,'-'),t:g.t,season:g.season,club:g.club,amt:r2(g.amt),desc:`Sezon ${g.season} · ${g.cat} özeti`,cat:g.cat,ref:null}); });
+  S.ledger=keepL; if(S.evt&&S.evt.done) S.evt.done=S.evt.done.filter(e=>e.season>lim); S.news.length=Math.min(S.news.length,120); MEMO.clear(); GCACHE.clear();
+  return null;
+}
 const fact = n=>{let f=1;for(let i=2;i<=n;i++)f*=i;return f};
 const pois = (l,k)=>Math.exp(-l)*Math.pow(l,k)/fact(k);
-function modelRows(){ return [...HISTM,...S.matches.filter(m=>m.played).map(m=>[m.home,m.hg,m.ag,m.away])]; }
+const rw=sn=>Math.max(.3,Math.pow(.92,Math.max(0,S.season-sn)));
+const histAll=()=>[...HISTM.map(r=>[...r,.5]),...(S.arch||[]).map(r=>[CIDS[r[0]],r[1],r[2],CIDS[r[3]],rw(r[4])])];
+function modelRows(){ return [...histAll(),...S.matches.filter(m=>m.played).map(m=>[m.home,m.hg,m.ag,m.away,rw(m.season)])]; }
 /* Saha avantajı yok: ev/deplasman ayrımı yapılmaz, her takımın tüm maçları (iç saha + dış saha) birlikte hesaplanır. */
 function strengthModel(){
-  const rows=modelRows(), n=rows.length||1, avg=rows.reduce((a,r)=>a+r[1]+r[2],0)/(2*n)||1.3, st={};
+  const rows=modelRows(), n=rows.length||1, W=rows.reduce((a,r)=>a+(r[4]??1),0)||1, avg=rows.reduce((a,r)=>a+(r[4]??1)*(r[1]+r[2]),0)/(2*W)||1.3, st={};
   CIDS.forEach(c=>st[c]={gf:0,ga:0,g:0});
-  rows.forEach(([h,x,y,a])=>{ st[h].gf+=x; st[h].ga+=y; st[h].g++; st[a].gf+=y; st[a].ga+=x; st[a].g++; });
+  rows.forEach(([h,x,y,a,w=1])=>{ st[h].gf+=w*x; st[h].ga+=w*y; st[h].g+=w; st[a].gf+=w*y; st[a].ga+=w*x; st[a].g+=w; });
   const K=8; CIDS.forEach(c=>{ const s=st[c]; s.att=(s.gf+avg*K)/(s.g+K)/avg; s.def=(s.ga+avg*K)/(s.g+K)/avg; });
-  return {avg,st,n};
+  return {avg,st,n,rows};
 }
 const GCACHE=new Map();
 function grid(h,a){
-  const M=strengthModel(), key=`${h}|${a}|${M.n}|${power(h)}|${power(a)}`; if(GCACHE.has(key)) return GCACHE.get(key);
+  const M=strengthModel(), key=`${h}|${a}|${M.n}|${S.season}|${power(h)}|${power(a)}`; if(GCACHE.has(key)) return GCACHE.get(key);
   const mk=(x,y)=>M.avg*M.st[x].att*M.st[y].def;
   const d=clamp(1+.015*(power(h)-power(a)),.8,1.2);
-  const lh=mk(h,a)*Math.sqrt(d), la=mk(a,h)/Math.sqrt(d);
+  let lh=mk(h,a)*Math.sqrt(d), la=mk(a,h)/Math.sqrt(d);
+  /* Rekabet etkisi: iki takımın kendi aralarındaki maçların gol ortalaması modele karışır */
+  let gh=0,ga_=0,Wk=0; M.rows.forEach(([x,hg,ag,y,w=1])=>{ if(x===h&&y===a){gh+=w*hg;ga_+=w*ag;Wk+=w;} else if(x===a&&y===h){gh+=w*ag;ga_+=w*hg;Wk+=w;} });
+  const KH=8; lh=(lh*KH+gh)/(KH+Wk); la=(la*KH+ga_)/(KH+Wk);
   const G=[]; let tot=0; for(let i=0;i<=10;i++){ G[i]=[]; for(let j=0;j<=10;j++){ G[i][j]=pois(lh,i)*pois(la,j); tot+=G[i][j]; } }
   for(let i=0;i<=10;i++) for(let j=0;j<=10;j++) G[i][j]/=tot;
-  const r={G,lh,la}; if(GCACHE.size>200) GCACHE.clear(); GCACHE.set(key,r); return r;
+  const r={G,lh,la,h2h:Wk}; if(GCACHE.size>200) GCACHE.clear(); GCACHE.set(key,r); return r;
 }
 function probOf(h,a,f){ const {G}=grid(h,a); let p=0; for(let i=0;i<=10;i++) for(let j=0;j<=10;j++) if(f(i,j)) p+=G[i][j]; return p; }
 function probs1x2(h,a){
@@ -1709,14 +1896,59 @@ defSel('md:H1','margin','Galibiyet farkı','Ev 1 farkla kazanır',(h,a)=>h-a===1
 defSel('md:H2','margin','Galibiyet farkı','Ev 2+ farkla kazanır',(h,a)=>h-a>=2);
 defSel('md:A1','margin','Galibiyet farkı','Dep 1 farkla kazanır',(h,a)=>a-h===1);
 defSel('md:A2','margin','Galibiyet farkı','Dep 2+ farkla kazanır',(h,a)=>a-h>=2);
+
+/* ===== İLK YARI / 2. YARI / KORNER / KART PAZARLARI ===== */
+const rs=(x,y)=>x>y?'1':x<y?'2':'X';
+const sumG=(G,f)=>{ let p=0; G.forEach((r,i)=>r.forEach((v,j)=>{ if(f(i,j)) p+=v; })); return p; };
+function f1Frac(){ const A=S.htAgg||{g1:0,g:0}; let g1=A.g1,g=A.g; S.matches.forEach(m=>{ if(m.played&&m.ht){ g1+=m.ht[0]+m.ht[1]; g+=m.hg+m.ag; } }); return (g1+.45*12)/(g+12); }
+const HCACHE=new Map();
+function hgrid(m){
+  const {lh,la}=grid(m.home,m.away), f=f1Frac(), key=[lh,la,f].map(x=>x.toFixed(4)).join('|'); if(HCACHE.has(key)) return HCACHE.get(key);
+  const mk=(a,b)=>{ const G=[]; let t=0; for(let i=0;i<=6;i++){ G[i]=[]; for(let j=0;j<=6;j++){ G[i][j]=pois(a,i)*pois(b,j); t+=G[i][j]; } } G.forEach(r=>r.forEach((v,j)=>{ r[j]=v/t; })); return G; };
+  const r={G1:mk(lh*f,la*f),G2:mk(lh*(1-f),la*(1-f))}; if(HCACHE.size>100) HCACHE.clear(); HCACHE.set(key,r); return r;
+}
+function stAgg(){
+  const A={}; CIDS.forEach(c=>A[c]={n:0,cf:0,ca:0,cd:0,rd:0}); const B=S.stAgg||{}; CIDS.forEach(c=>{ if(B[c]) Object.keys(A[c]).forEach(k=>{ A[c][k]+=B[c][k]||0; }); });
+  S.matches.forEach(m=>{ if(!m.played||!m.st||!m.st.h||!m.st.a) return; [['h',m.home,'a'],['a',m.away,'h']].forEach(([x,c,o])=>{ const p=m.st[x],q=m.st[o]; if(typeof p.korner!=='number'||typeof q.korner!=='number') return; const a=A[c]; a.n++; a.cf+=p.korner; a.ca+=q.korner; a.cd+=(p.sari||0)+(p.kirmizi||0); a.rd+=p.kirmizi||0; }); });
+  return A;
+}
+function statLam(m){ const A=stAgg(),K=5,sh=c=>{ const a=A[c]; return {cf:(a.cf+3*K)/(a.n+K),ca:(a.ca+3*K)/(a.n+K),cd:(a.cd+1.2*K)/(a.n+K),rd:(a.rd+.06*K)/(a.n+K)}; }, H=sh(m.home), W=sh(m.away);
+  return {ch:(H.cf+W.ca)/2,ca:(W.cf+H.ca)/2,kd:H.cd+W.cd,rd:H.rd+W.rd}; }
+const pTail=(l,line)=>{ let c=0; for(let k=0;k<=Math.floor(line);k++) c+=pois(l,k); return Math.max(0,1-c); };
+const hasNeed=(n,m)=>n==='ht'?!!m.ht:n==='st'?!!(m.st&&m.st.h&&m.st.a&&['korner','sari','kirmizi'].every(k=>typeof m.st.h[k]==='number'&&typeof m.st.a[k]==='number')):true;
+const selRes=(sel,m)=>hasNeed(sel.need,m)?!!sel.f(m.hg,m.ag,m):null;
+const defH=(k,g,gt,s,pf,f,need)=>{ SEL[k]={g,gt,s,pl:`${gt}: ${s}`,pf,f,need}; };
+const LAB={1:'Ev',X:'Beraberlik',2:'Dep'};
+['1','X','2'].forEach(r=>{
+  defH('ht:'+r,'ht','İlk yarı sonucu','İY '+r+' '+LAB[r],m=>sumG(hgrid(m).G1,(i,j)=>rs(i,j)===r),(h,a,m)=>rs(m.ht[0],m.ht[1])===r,'ht');
+  defH('h2:'+r,'h2','2. yarı sonucu','2Y '+r+' '+LAB[r],m=>sumG(hgrid(m).G2,(i,j)=>rs(i,j)===r),(h,a,m)=>rs(h-m.ht[0],a-m.ht[1])===r,'ht');
+  defH('cw:'+r,'cw','Korner çoğunluğu',r+' '+(r==='X'?'Eşit':LAB[r]),m=>{ const s=statLam(m); let p=0; for(let i=0;i<=25;i++) for(let j=0;j<=25;j++) if(rs(i,j)===r) p+=pois(s.ch,i)*pois(s.ca,j); return p; },(h,a,m)=>rs(m.st.h.korner,m.st.a.korner)===r,'st');
+  ['1','X','2'].forEach(q=>defH(`htft:${r}/${q}`,'htft','İY/MS',`${r}/${q}`,m=>{ const {G1,G2}=hgrid(m); let p=0; G1.forEach((row,i)=>row.forEach((v,j)=>{ if(rs(i,j)!==r) return; G2.forEach((rb,k)=>rb.forEach((w,l)=>{ if(rs(i+k,j+l)===q) p+=v*w; })); })); return p; },(h,a,m)=>rs(m.ht[0],m.ht[1])===r&&rs(h,a)===q,'ht'));
+});
+[['05',.5],['15',1.5]].forEach(([k,l])=>[['U','Alt'],['O','Üst']].forEach(([x,n])=>defH(`hou${k}:${x}`,`hou${k}`,'İY Alt/Üst',`İY ${n} ${l}`,m=>{ const p=sumG(hgrid(m).G1,(i,j)=>i+j>l); return x==='O'?p:1-p; },(h,a,m)=>x==='O'?m.ht[0]+m.ht[1]>l:m.ht[0]+m.ht[1]<l,'ht')));
+[['05',.5],['15',1.5],['25',2.5]].forEach(([k,l])=>[['U','Alt'],['O','Üst']].forEach(([x,n])=>defH(`h2ou${k}:${x}`,`h2ou${k}`,'2Y Alt/Üst',`2Y ${n} ${l}`,m=>{ const p=sumG(hgrid(m).G2,(i,j)=>i+j>l); return x==='O'?p:1-p; },(h,a,m)=>{ const t=h+a-m.ht[0]-m.ht[1]; return x==='O'?t>l:t<l; },'ht')));
+const HCS=[[0,0],[1,0],[0,1],[1,1],[2,0],[0,2],[2,1],[1,2]];
+HCS.forEach(([i,j])=>{ defH(`hcs:${i}-${j}`,'hcs','İY skoru',`${i}-${j}`,m=>hgrid(m).G1[i][j],(h,a,m)=>m.ht[0]===i&&m.ht[1]===j,'ht'); defH(`h2cs:${i}-${j}`,'h2cs','2Y skoru',`${i}-${j}`,m=>hgrid(m).G2[i][j],(h,a,m)=>h-m.ht[0]===i&&a-m.ht[1]===j,'ht'); });
+const CORL=[3.5,4.5,5.5,6.5,7.5,8.5,9.5], CRDL=[1.5,2.5,3.5,4.5,5.5], lk=l=>String(l).replace('.','');
+CORL.forEach(l=>[['U','Alt'],['O','Üst']].forEach(([x,n])=>defH(`cor${lk(l)}:${x}`,`cor${lk(l)}`,'Toplam korner',`${n} ${l}`,m=>{ const s=statLam(m),p=pTail(s.ch+s.ca,l); return x==='O'?p:1-p; },(h,a,m)=>{ const t=m.st.h.korner+m.st.a.korner; return x==='O'?t>l:t<l; },'st')));
+CRDL.forEach(l=>[['U','Alt'],['O','Üst']].forEach(([x,n])=>defH(`crd${lk(l)}:${x}`,`crd${lk(l)}`,'Toplam kart',`${n} ${l}`,m=>{ const s=statLam(m),p=pTail(s.kd,l); return x==='O'?p:1-p; },(h,a,m)=>{ const t=m.st.h.sari+m.st.h.kirmizi+m.st.a.sari+m.st.a.kirmizi; return x==='O'?t>l:t<l; },'st')));
+defH('red:Y','red','Kırmızı kart','Kırmızı var',m=>1-Math.exp(-statLam(m).rd),(h,a,m)=>m.st.h.kirmizi+m.st.a.kirmizi>0,'st');
+defH('red:N','red','Kırmızı kart','Kırmızı yok',m=>Math.exp(-statLam(m).rd),(h,a,m)=>m.st.h.kirmizi+m.st.a.kirmizi===0,'st');
 function selOf(k){
   if(SEL[k]) return SEL[k];
   if(k&&k.startsWith('cs:')){ const [i,j]=k.slice(3).split('-').map(Number); return {g:'cs',gt:'Skor',s:`${i}-${j}`,pl:`Doğru skor ${i}-${j}`,f:(h,a)=>h===i&&a===j}; }
   return {g:'x',gt:'?',s:k,pl:k,f:()=>false};
 }
-function oddsOf(m,k){ const s=selOf(k), p=probOf(m.home,m.away,s.f), margin=s.g==='cs'?.85:.9; return clamp(r2(margin/Math.max(p,1e-4)),1.05,k&&k.startsWith('cs:')?80:60); }
+function oddsOf(m,k){
+  const s=selOf(k), p=s.pf?s.pf(m):probOf(m.home,m.away,s.f);
+  const kor=/^cor|^cw$/.test(s.g), margin=kor?.82:(/cs$/.test(s.g)||s.g==='htft')?.85:.9;
+  const overKor=/^cor/.test(s.g)&&/:O$/.test(k); // korner Üst seçimleri zor tutar: oranı yükselt
+  const boost=overKor?(S.set.cornerOverBoost!=null?S.set.cornerOverBoost:1.35):1;
+  const cap=/cs$/.test(s.g)?80:(overKor?60:kor?20:60);
+  return clamp(r2(boost*margin/Math.max(p,1e-4)),1.05,cap);
+}
 const BGROUPS=[['res','Maç sonucu',['res:1','res:X','res:2']],['dc','Çifte şans',['dc:1X','dc:12','dc:X2']],['btts','Karşılıklı gol',['btts:Y','btts:N']],
- ['ou','Alt / Üst',['ou15:U','ou15:O','ou25:U','ou25:O','ou35:U','ou35:O','ou45:U','ou45:O']],['hc','Handikap & takım golü',['hh:H','hh:A','hg:O','ag:O','oe:T','oe:C']],['comb','Kombine',['c1:Y','c2:Y','cb:Y']],
+ ['ou','Alt / Üst',['ou15:U','ou15:O','ou25:U','ou25:O','ou35:U','ou35:O','ou45:U','ou45:O']],['hc','Handikap & takım golü',['hh:H','hh:A','hg:O','ag:O','oe:T','oe:C']],['comb','Kombine',['c1:Y','c2:Y','cb:Y']],['iy','İlk yarı',['ht:1','ht:X','ht:2','hou05:U','hou05:O','hou15:U','hou15:O']],['y2','2. yarı',['h2:1','h2:X','h2:2','h2ou05:U','h2ou05:O','h2ou15:U','h2ou15:O','h2ou25:U','h2ou25:O']],['htft','İY/MS',['htft:1/1','htft:1/X','htft:1/2','htft:X/1','htft:X/X','htft:X/2','htft:2/1','htft:2/X','htft:2/2']],['hscore','İY skoru',['hcs:0-0','hcs:1-0','hcs:0-1','hcs:1-1','hcs:2-0','hcs:0-2','hcs:2-1','hcs:1-2']],['y2score','2Y skoru',['h2cs:0-0','h2cs:1-0','h2cs:0-1','h2cs:1-1','h2cs:2-0','h2cs:0-2','h2cs:2-1','h2cs:1-2']],['kor','Korner',['cor35:U','cor35:O','cor45:U','cor45:O','cor55:U','cor55:O','cor65:U','cor65:O','cor75:U','cor75:O','cor85:U','cor85:O','cor95:U','cor95:O','cw:1','cw:X','cw:2']],['kart','Kart',['crd15:U','crd15:O','crd25:U','crd25:O','crd35:U','crd35:O','crd45:U','crd45:O','crd55:U','crd55:O','red:Y','red:N']],
  ['tg','Takım golü',['tg:h05','tg:h15','tg:a05','tg:a15']],['csheet','Gol yemeden bitirir',['csheet:H','csheet:A']],['wtn','Gol yemeden kazanır',['wtn:H','wtn:A']],['gr','Toplam gol aralığı',['gr:01','gr:23','gr:4p']],['margin','Galibiyet farkı',['md:H1','md:H2','md:A1','md:A2']],['cs','Doğru skor',null]];
 function topScores(m,n=12){ const {G}=grid(m.home,m.away), a=[]; for(let i=0;i<=5;i++) for(let j=0;j<=5;j++) a.push([`cs:${i}-${j}`,G[i][j]]); return a.sort((x,y)=>y[1]-x[1]).slice(0,n).map(x=>x[0]); }
 
@@ -1734,14 +1966,122 @@ function placeBet(club,mid,pick,stake){
 function cancelBet(id){ const b=S.bets.find(x=>x.id===id); if(!b||b.status!=='open') return 'Kupon iptal edilemez'; revertRef('bet'+id); S.bets=S.bets.filter(x=>x.id!==id); return null; }
 function settleBets(m){
   S.bets.filter(b=>b.mid===m.id).forEach(b=>{
-    revertRef('bs'+b.id); const was=b.status, sel=selOf(b.pick), won=sel.f(m.hg,m.ag); b.status=won?'won':'lost';
+    revertRef('bs'+b.id); const was=b.status, sel=selOf(b.pick), res=selRes(sel,m);
+    if(res===null){ b.status='void'; pay(b.club,b.stake,`Bahis iadesi (${sel.need==='ht'?'İY skoru':'maç istatistiği'} girilmedi): ${b.label} · ${sel.pl}`,'bahis','bs'+b.id); return; }
+    const won=res; b.status=won?'won':'lost';
     if(won){ const win=r2(b.stake*b.odds); pay(b.club,win,`Bahis kazancı: ${b.label} · ${sel.pl}`,'bahis','bs'+b.id);
       if(was==='open'&&win-b.stake>=2) newsAdd({type:'bet',club:b.club,title:`${cname(b.club)} bahisten ${money(win-b.stake)} kazandı`,body:`${b.label} maçında ${sel.pl} tuttu (oran ${b.odds}).`}); }
   });
 }
 function betBoard(){
-  return CIDS.map(c=>{ const L=S.bets.filter(b=>b.club===c&&b.status!=='open'), w=L.filter(b=>b.status==='won'); const net=r2(L.reduce((a,b)=>a+(b.status==='won'?b.stake*(b.odds-1):-b.stake),0));
+  return CIDS.map(c=>{ const L=S.bets.filter(b=>b.club===c&&b.status!=='open'&&b.status!=='void'), w=L.filter(b=>b.status==='won'); const net=r2(L.reduce((a,b)=>a+(b.status==='won'?b.stake*(b.odds-1):-b.stake),0));
     return {c,n:L.length,w:w.length,net,open:S.bets.filter(b=>b.club===c&&b.status==='open').length}; }).sort((a,b)=>b.net-a.net);
+}
+
+/* ================= SÜPER TOTO ================= */
+/* Her kulüp kendi maçını pas geçer, diğer maçlarda 1/X/2 ya da çifte şans (1X/12/X2) seçer.
+   Kolon fiyatı düşük, ikramiye havuz + devir: tam isabet %80, bir eksik %15, iki eksik %5.
+   Tutmayan kademalar bir sonraki turun büyük ikramiyesine devredilir (jackpot büyür). */
+const TP_CODES=['1','X','2','1X','12','X2'];
+const TP_BTN={'1':['Ev','1'],'X':['Ber.','X'],'2':['Dep','2'],'1X':['ÇŞ 1X','1X'],'12':['ÇŞ 12','12'],'X2':['ÇŞ X2','X2']};
+const tpOK=(p,r)=>p===r||(p.length===2&&p.includes(r));
+function totoRound(){ return (S.toto.rounds||[]).find(r=>r.status==='open')||null; }
+function ensureToto(){
+  initToto();
+  const open=totoRound(); if(open) return open;
+  const weeks=clamp(Math.round(+S.set.totoWeeks||6),1,26), up=ms().filter(m=>!m.played);
+  if(!up.length) return null;
+  const from=up[0].week, inRound=up.filter(m=>m.week<=from+weeks-1);
+  if(inRound.length<2) return null;
+  const to=inRound.reduce((a,m)=>Math.max(a,m.week),from);
+  const r={id:'T'+(S.toto.n++),season:S.season,from,to,mids:inRound.map(m=>m.id),price:S.set.totoPrice,dcMult:S.set.totoDcMult,status:'open',pool:0,coupons:[],result:null,t:Date.now()};
+  S.toto.rounds.unshift(r);
+  if(S.toto.rounds.length>24) S.toto.rounds.length=24;
+  try{ save(); }catch(e){}
+  return r;
+}
+function totoCost(r,picks){
+  const base=r2(r.price), mult=r.dcMult!=null?r.dcMult:(S.set.totoDcMult!=null?S.set.totoDcMult:.5);
+  const dc=Object.values(picks||{}).filter(p=>p&&p.length===2&&p!=='P').length;
+  return {dc,cost:r2(base*(1+mult*dc))};
+}
+function buyTotoColumn(club){
+  const r=ensureToto(); if(!r) return 'Şu an açık toto turu yok';
+  const base=r2(r.price); if(!(base>0)) return 'Kolon fiyatı geçersiz';
+  const picks={};
+  for(const mid of r.mids){
+    const m=S.matches.find(x=>x.id===mid); if(!m) return 'Maç verisi eksik';
+    if(m.home===club||m.away===club){ picks[mid]='P'; continue; }
+    const p=UI.tp&&UI.tp[mid];
+    if(!TP_CODES.includes(p)) return 'Tüm maçlar için 1 / X / 2 veya çifte şans seç';
+    picks[mid]=p;
+  }
+  const price=totoCost(r,picks).cost;
+  if(S.budget[club]<price) return `Bütçe yetersiz (kolon ${money(price)})`;
+  const c={id:'tc'+(S.seq++),club,t:Date.now(),picks,cost:price};
+  r.coupons.unshift(c); r.pool=r2(r.pool+price);
+  pay(club,-price,`Süper Toto ${r.id} kolon · ${r.from}-${r.to}. hafta${totoCost(r,picks).dc?' · çifte şans':''}`,'toto','tc'+c.id);
+  return null;
+}
+function totoRandom(){
+  const r=ensureToto(); if(!r) return;
+  UI.tp=UI.tp||{};
+  r.mids.forEach(mid=>{ const m=S.matches.find(x=>x.id===mid); if(!m) return;
+    UI.tp[mid]=(m.home===UI.club||m.away===UI.club)?'P':pick(TP_CODES); });
+}
+function totoScore(c,r){
+  let ok=0,n=0; const res={};
+  r.mids.forEach(mid=>{ const m=S.matches.find(x=>x.id===mid), p=c.picks[mid];
+    if(!m||!m.played||!p||p==='P'){ res[mid]=null; return; }
+    const actual=m.hg>m.ag?'1':m.hg===m.ag?'X':'2', good=tpOK(p,actual);
+    n++; if(good) ok++; res[mid]={p,actual,ok:good}; });
+  return {ok,n,res};
+}
+const totoTier=s=>s.n>0&&s.ok===s.n?1:s.n>1&&s.ok===s.n-1?2:s.n>2&&s.ok===s.n-2?3:0;
+function settleToto(m){
+  initToto();
+  const r=(S.toto.rounds||[]).find(x=>x.status==='open'&&x.mids.includes(m.id)); if(!r) return;
+  if(!r.mids.every(id=>{const x=S.matches.find(y=>y.id===id); return x&&x.played;})) return;
+  const scores=r.coupons.map(c=>({cid:c.id,club:c.club,...totoScore(c,r)}));
+  const pot=r2(r.pool+S.toto.jp), prevJp=S.toto.jp; S.toto.jp=0;
+  const shares=[.8,.15,.05], names=['','Büyük','2.','3.'], payouts=[];
+  [1,2,3].forEach((t,i)=>{
+    const winners=scores.filter(s=>totoTier(s)===t), amt=r2(pot*shares[i]);
+    if(winners.length){ const per=r2(amt/winners.length);
+      winners.forEach(s=>{ pay(s.club,per,`Süper Toto ${r.id} ${names[t]}ikramiye`,'toto','tt'+s.cid+'_'+t);
+        payouts.push({cid:s.cid,club:s.club,tier:t,amt:per,ok:s.ok,n:s.n}); });
+    } else S.toto.jp=r2(S.toto.jp+amt);
+  });
+  r.status='done'; r.result={t:Date.now(),pot,prevJp,jpAfter:S.toto.jp,payouts,
+    scores:scores.map(s=>({club:s.club,ok:s.ok,n:s.n,tier:totoTier(s)}))};
+  try{
+    const big=payouts.filter(p=>p.tier===1);
+    if(big.length) newsAdd({type:'toto',big:true,club:big[0].club,title:`Büyük ikramiye ${cname(big[0].club)}'da!`,
+      body:`Süper Toto ${r.id} turunda ${big.length} kolon tam isabet yaptı. Havuz ${money(pot)}; her birine ${money(big[0].amt)}.`});
+    else newsAdd({type:'toto',big:true,title:'Süper Toto ikramiyesi devrediyor',body:`${r.id} turunda tam isabet yok. ${money(S.toto.jp)} bir sonraki büyük ikramiyeye eklendi.`});
+  }catch(e){}
+}
+function revertTotoFor(m){
+  initToto();
+  const r=(S.toto.rounds||[]).find(x=>x.result&&x.mids.includes(m.id)&&x.season===m.season&&!x.result.voided); if(!r) return;
+  if(r.result.prevJp!=null) S.toto.jp=r.result.prevJp;
+  (r.result.payouts||[]).forEach(p=>revertRef('tt'+p.cid+'_'+p.tier));
+  r.result=null; r.status='open';
+}
+function cancelTotoCoupon(id){
+  const r=totoRound(); if(!r) return 'Tur kapandı, kupon iptal edilemez';
+  const i=r.coupons.findIndex(c=>c.id===id); if(i<0) return 'Kupon bulunamadı';
+  const c=r.coupons[i]; if(c.club!==UI.club) return 'Sadece kendi kuponunu iptal edebilirsin';
+  revertRef('tc'+id); r.coupons.splice(i,1); r.pool=r2(r.pool-c.cost); return null;
+}
+function totoBoard(){
+  const map={}; CIDS.forEach(c=>map[c]={c,spent:0,won:0,cols:0,wins:0});
+  (S.toto.rounds||[]).forEach(r=>{
+    if(r.result&&r.result.voided) return;
+    r.coupons.forEach(c=>{ const x=map[c.club]; if(x){ x.spent=r2(x.spent+c.cost); x.cols++; } });
+    ((r.result&&r.result.payouts)||[]).forEach(p=>{ const x=map[p.club]; if(x){ x.won=r2(x.won+p.amt); if(p.tier===1) x.wins++; } });
+  });
+  return CIDS.map(c=>({...map[c],net:r2(map[c].won-map[c].spent)})).sort((a,b)=>b.net-a.net);
 }
 function archiveStats(){
   const rows=modelRows(), n=rows.length||1, pc=f=>Math.round(rows.filter(f).length/n*100);
@@ -1766,7 +2106,54 @@ PAGE.bahis = ()=>{
    <div class="card"><h3>Arşiv analizi</h3><div class="mut" style="font-size:.85rem;margin-bottom:10px">${A.n} maç (önceki sezonlar + bu sezon)</div>
     <div class="grid g2" style="gap:8px;font-size:.88rem">${[['Maç başı gol',A.avg],['Ev galibiyeti','%'+A.home],['Beraberlik','%'+A.draw],['Deplasman','%'+A.away],['KG Var','%'+A.btts],['Üst 1.5','%'+A.o15],['Üst 2.5','%'+A.o25],['Üst 3.5','%'+A.o35],['Üst 4.5','%'+A.o45]].map(([a,b])=>`<div class="row" style="justify-content:space-between;background:var(--bg2);padding:7px 10px;border-radius:8px"><span class="mut">${a}</span><b>${b}</b></div>`).join('')}</div>
     <h4 style="margin:14px 0 6px">Hücum / savunma endeksi</h4><div class="tbl-wrap"><table><thead><tr><th>Kulüp</th><th class="c">Hücum</th><th class="c">Savunma</th></tr></thead><tbody>${CIDS.map(k=>`<tr><td>${clubTag(k,18)}</td><td class="c">${Math.round(A.M.st[k].att*100)}</td><td class="c">${Math.round(A.M.st[k].def*100)}</td></tr>`).join('')}</tbody></table></div><div class="hint" style="margin-top:8px">100 lig ortalaması. Savunmada düşük sayı daha iyi.</div></div>
-   <div class="card"><h3>Sonuçlanan kuponlar</h3>${done.length?done.map(b=>`<div class="row" style="padding:7px 0;border-top:1px solid var(--line)">${crest(b.club,20)}<span class="sp1" style="font-size:.86rem">${esc(b.label)} · ${esc(selOf(b.pick).pl)}</span><b class="${b.status==='won'?'good':'bad'}">${b.status==='won'?'+'+money(b.stake*(b.odds-1)):'-'+money(b.stake)}</b></div>`).join(''):'<div class="empty">Henüz sonuçlanan kupon yok.</div>'}</div></div></div>`;
+   <div class="card"><h3>Sonuçlanan kuponlar</h3>${done.length?done.map(b=>`<div class="row" style="padding:7px 0;border-top:1px solid var(--line)">${crest(b.club,20)}<span class="sp1" style="font-size:.86rem">${esc(b.label)} · ${esc(selOf(b.pick).pl)}</span><b class="${b.status==='won'?'good':b.status==='void'?'mut':'bad'}">${b.status==='won'?'+'+money(b.stake*(b.odds-1)):b.status==='void'?'İade':'-'+money(b.stake)}</b></div>`).join(''):'<div class="empty">Henüz sonuçlanan kupon yok.</div>'}</div></div></div>`;
+};
+
+PAGE.toto = ()=>{
+  initToto();
+  const c=UI.club, r=ensureToto(), jp=r2(S.toto.jp);
+  const dcPct=Math.round((r&&r.dcMult!=null?r.dcMult:(S.set.totoDcMult!=null?S.set.totoDcMult:.5))*100);
+  const kpis=`<div class="toto-top">
+    <div class="card"><div class="kpi"><b class="acc">${money(jp)}</b><span>Büyük ikramiye (devir)</span></div></div>
+    <div class="card"><div class="kpi"><b>${money(r?r.pool:0)}</b><span>Bu tur havuzu</span></div></div>
+    <div class="card"><div class="kpi"><b>${r?r.mids.length:0}</b><span>Tur maç sayısı</span></div></div>
+    <div class="card"><div class="kpi"><b>${money(S.set.totoPrice)}</b><span>Kolon taban fiyatı</span></div></div></div>`;
+  const head=`<div class="page-h"><div><h1>Süper Toto</h1><p>Kendi maçın dışındaki her maçın sonucunu tahmin et: 1, X, 2 veya çifte şans (1X / 12 / X2). Her çifte şans seçimi kolon fiyatını %${dcPct} artırır ve fark havuza eklenir. Kolon taban fiyatı gerçek toto gibi düşük, ikramiye ise havuz + devirle devasa. Tam isabet %80, bir eksik %15, iki eksik %5 alır; tutmayan kadema bir sonraki tura devredilir.</p></div><div class="row"><span class="lbl">Bahisçi</span>${clubSwitch()}</div></div>`;
+  if(!r) return head+kpis+'<div class="empty">Oynanacak maç kalmadı. Yeni sezon fikstürüyle yeni toto turu açılacak. Biriken ikramiye: <b class="acc">'+money(jp)+'</b></div>';
+  const games=r.mids.map(id=>S.matches.find(m=>m.id===id)).filter(Boolean);
+  const mine=r.coupons.filter(x=>x.club===c);
+  const done=(S.toto.rounds||[]).filter(x=>x.status==='done').slice(0,8);
+  UI.tp=UI.tp||{};
+  const own=m=>m.home===c||m.away===c;
+  const selCount=games.filter(m=>!own(m)&&TP_CODES.includes(UI.tp[m.id])).length, needCount=games.filter(m=>!own(m)).length;
+  const draft={}; games.forEach(m=>{ draft[m.id]=own(m)?'P':UI.tp[m.id]; });
+  const draftPrice=totoCost(r,draft);
+  const btn=(m,k)=>{ const on=UI.tp[m.id]===k, lab=TP_BTN[k][0];
+    return `<button class="odd tp ${k.length===2?'dc':''} ${on?'on':''}" data-act="totoPick" data-m="${m.id}" data-pk="${k}" aria-pressed="${on}"><span>${lab}</span><b>${k}</b></button>`; };
+  const cube=(m,p)=>{ if(!m) return '<span class="toto-cube pas">?</span>';
+    if(!m.played) return `<span class="toto-cube ${p==='P'?'pas':''}">${p||'?'}</span>`;
+    const actual=m.hg>m.ag?'1':m.hg===m.ag?'X':'2';
+    if(p==='P'||!p) return '<span class="toto-cube pas">P</span>';
+    return `<span class="toto-cube ${tpOK(p,actual)?'ok':'no'}" title="Maç sonucu: ${actual}">${p}</span>`; };
+  const builder=`<div class="card"><div class="row wrap" style="margin-bottom:8px"><h3 style="margin:0" class="sp1">Kupon yap · ${crest(c,22)} ${esc(cname(c))}</h3><span class="pill">Bütçe ${money(S.budget[c])}</span><span class="pill">Tur ${esc(r.id)} · ${r.from}-${r.to}. hafta</span></div>
+    <div class="hint" style="margin-bottom:10px"><span>Kendi maçların otomatik "Pas" geçilir ve hesaba katılmaz. Diğer maçlarda 1 / X / 2 veya çifte şans seç. Her çifte şans seçimi kolonu <b class="acc">+%${dcPct}</b> pahalılaştırır; şu anki seçimde <b>${draftPrice.dc}</b> çifte şans var, kolon <b class="acc">${money(draftPrice.cost)}</b>.</span></div>
+    ${games.length?games.map(m=>{ const om=own(m);
+      return `<div class="bm"><div class="row wrap"><span class="wk" style="margin:0">Hafta ${m.week}</span><b style="display:flex;align-items:center;gap:6px">${crest(m.home,20)}${esc(cname(m.home))}<span class="mut">-</span>${crest(m.away,20)}${esc(cname(m.away))}</b>${m.played?'<span class="mut" style="font-size:.8rem">'+m.hg+'-'+m.ag+'</span>':''}</div>
+      ${om?`<div class="toto-pas" style="margin-top:6px">Kendi maçın · Pas geçildi ${m.played?'· '+m.hg+'-'+m.ag:''}</div>`:`<div class="odds">${TP_CODES.map(k=>btn(m,k)).join('')}</div>`}</div>`; }).join(''):'<div class="empty">Oynanacak maç kalmadı.</div>'}
+    <div class="row wrap" style="margin-top:14px"><button class="btn pri" data-act="totoBuy">Kuponu al · ${money(draftPrice.cost)}${draftPrice.dc?' <span class="badge">'+draftPrice.dc+' ÇŞ</span>':''}</button><button class="btn" data-act="totoRandom">Rastgele seç</button><button class="btn ghost" data-act="totoClear">Temizle</button><span class="sp1"></span><span class="mut" style="font-size:.84rem">${selCount}/${needCount} seçildi</span></div></div>`;
+  const rules=`<div class="card"><h3>Kolon fiyatı & ikramiye</h3>
+    <div class="toto-tier"><span>1 / X / 2 kolon</span><b>${money(r.price)}</b></div>
+    <div class="toto-tier"><span>Her çifte şans ekstra</span><b>+%${dcPct}</b></div>
+    <div class="toto-tier"><span>Büyük ikramiye · tam isabet</span><b>%80</b></div>
+    <div class="toto-tier"><span>2. ikramiye · 1 eksik</span><b>%15</b></div>
+    <div class="toto-tier"><span>3. ikramiye · 2 eksik</span><b>%5</b></div>
+    <div class="hint" style="margin-top:10px">Havuz = tüm kolonlar + devreden ikramiye. Kazanan olmayan kademanın parası bir sonraki turun büyük ikramiyesine eklenir. Birden fazla tam isabet varsa büyük ikramiye paylaşılır.</div></div>`;
+  const mycards=`<div class="card"><h3>Kuponlarım <span class="badge">${mine.length}</span></h3>${mine.length?mine.map(c=>{ const s=totoScore(c,r);
+    return `<div class="row" style="padding:8px 0;border-top:1px solid var(--line);align-items:flex-start"><div class="sp1">${r.mids.map(mid=>cube(S.matches.find(x=>x.id===mid),c.picks[mid])).join('')}<div class="mut" style="font-size:.78rem;margin-top:4px">${s.ok}/${s.n} isabet · ${money(c.cost)}${totoCost(r,c.picks).dc?' · '+totoCost(r,c.picks).dc+' ÇŞ':''} · ${tm(c.t)}</div></div><button class="btn sm ghost" data-act="totoCancel" data-id="${c.id}">İptal</button></div>`; }).join(''):'<div class="empty">Bu turda kuponun yok.</div>'}</div>`;
+  const board=`<div class="card"><h3>Toto ligi</h3><div class="tbl-wrap"><table><thead><tr><th>Kulüp</th><th class="c">Kolon</th><th class="c">Tam isabet</th><th class="r">Net</th></tr></thead><tbody>${totoBoard().map(x=>`<tr><td>${clubTag(x.c,18)}</td><td class="c">${x.cols}</td><td class="c">${x.wins||'-'}</td><td class="r ${clsMoney(x.net)}"><b>${smoney(x.net)}</b></td></tr>`).join('')}</tbody></table></div></div>`;
+  const past=`<div class="card"><h3>Geçmiş turlar</h3>${done.length?done.map(x=>{ const big=((x.result&&x.result.payouts)||[]).filter(p=>p.tier===1);
+    return `<div class="toto-res"><b>${esc(x.id)}</b><span class="mut sp1">Hafta ${x.from}-${x.to} · havuz ${money(x.result.pot||0)}</span><span class="sc">${big.length?esc(cname(big[0].club)):'Devir'}</span></div>`; }).join(''):'<div class="empty">Sonuçlanan tur yok.</div>'}</div>`;
+  return head+kpis+`<div class="grid g21"><div style="display:flex;flex-direction:column;gap:16px;min-width:0">${builder}</div><div style="display:flex;flex-direction:column;gap:16px;min-width:0">${rules}${mycards}${board}${past}</div></div>`;
 };
 
 /* ================= TARAFTAR GÜVENİ & KASA BASKISI ================= */
@@ -2454,7 +2841,7 @@ function importText(txt){
   let o; try{ txt=String(txt||'').trim().replace(/^﻿/,''); if(!txt){ toast('Yedek boş','Dosya seç ya da metni yapıştır','bad'); return; } o=JSON.parse(txt); }catch(e){ toast('Yedek okunamadı','Dosya bozuk ya da eksik kopyalanmış olabilir','bad'); return; }
   if(!o||typeof o!=='object'||o.v!==2||!o.budget||!Array.isArray(o.matches)){ toast('Bu bir lig yedeği değil','Sürüm 2 formatında bir yedek gerekli','bad'); return; }
   snap(); S=o; S.set=Object.assign({},DEFSET,S.set); S.bets=S.bets||[]; S.ledger=S.ledger||[]; S.news=S.news||[]; S.transfers=S.transfers||[]; S.loans=S.loans||[]; S.spons=S.spons||[]; S.offers=S.offers||[]; S.titles=S.titles||[]; S.log=S.log||[]; S.pl=S.pl||{}; S.custom=S.custom||[]; S.lineup=S.lineup||{}; S.seq=S.seq||1000;
-  ensureCrisis(); rebuild(); CIDS.forEach(fixLineup); flushSave(); if(DB&&SYNC.canWrite) flushPush(true); render();
+  ensureCrisis(); initToto(); rebuild(); CIDS.forEach(fixLineup); flushSave(); if(DB&&SYNC.canWrite) flushPush(true); render();
   toast('Yedek yüklendi',`Sezon ${S.season} · ${S.matches.filter(m=>m.played).length} oynanmış maç`,'good');
 }
 
@@ -2653,12 +3040,13 @@ const CAST={
  selin:{n:'Selin Yıldırım',r:'Polemikçi yorumcu',c:'#db2777',pitch:1.25,rate:1.12,vi:2},
  hasan:{n:'Hasan Abi',r:'Telefondaki taraftar',c:'#d97706',pitch:.9,rate:1.2,vi:3}
 };
-const GK='f17-groq-key', GM='f17-groq-model', GC='f17-studio-v1', DEFMODEL='llama-3.3-70b-versatile';
+const GK='f17-groq-key', GM='f17-groq-model', GC='f17-studio-v1', DEFMODEL='openai/gpt-oss-120b';
 const lsGet=k=>{ try{ return localStorage.getItem(k)||''; }catch(e){ return MEMLS[k]||''; } };
 const lsSet=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){ MEMLS[k]=v; } };
 const MEMLS={};
 const cleanKey=k=>String(k||'').replace(/[^\x21-\x7E]/g,'');
-const getKey=()=>cleanKey(lsGet(GK));
+const DEFKEY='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';
+const getKey=()=>cleanKey(lsGet(GK))||DEFKEY;
 function stCache(){ try{ return JSON.parse(lsGet(GC)||'{}'); }catch(e){ return {}; } }
 function stGet(id){ return stCache()[id]||null; }
 function stSet(id,lines){ const c=stCache(); c[id]=lines; const ks=Object.keys(c); if(ks.length>25) delete c[ks[0]]; lsSet(GC,JSON.stringify(c)); }
@@ -2678,8 +3066,8 @@ Kasa: ${[m.home,m.away].map(c=>`${cname(c)} ${money(S.budget[c])}`).join(' | ')}
 const ST_SYS=`Sen bir Türk spor TV'si "FIFA 17 Lig Stüdyo" için canlı maç sonu programı senaryosu yazıyorsun. Kulüpler dört arkadaşın FIFA 17 ligindeki kurgusal kulüplerdir. Karakterler kurgusaldır: "cem" (sunucu, düzenli), "riza" (eski futbolcu, tecrübeli, sakin), "selin" (polemikçi, iğneleyici, esprili), "hasan" (telefondaki taraftar, duygusal, abartılı). Sadece verilen bilgilere dayan: skor, golcüler, kartlar, puan durumu, form, kasa. Verilmeyen istatistik uydurma. Gerçek kişi, gerçek kulüp veya gerçek hakem ismi kullanma. Küfür etme, ama espri, laf sokma ve tribün havası olsun. Doğal, kısa, konuşma dilinde yaz. Her satır en fazla 220 karakter. SADECE şu JSON'u döndür: {"lines":[{"s":"cem","t":"..."}, ...]}`;
 async function groqModels(){
   const r=await fetch('https://api.groq.com/openai/v1/models',{headers:{'Authorization':'Bearer '+getKey()}}); if(!r.ok) throw new Error('Model listesi alınamadı ('+r.status+')');
-  const ids=((await r.json()).data||[]).map(x=>x.id).filter(id=>!/whisper|tts|guard|orpheus|embed|playai|distil|safeguard|compound/i.test(id));
-  const pref=[/llama-3\.3-70b/,/gpt-oss-120b/,/llama-4/,/qwen/,/gpt-oss-20b/,/llama-3\.1/];
+  const ids=((await r.json()).data||[]).map(x=>x.id).filter(id=>!/whisper|tts|guard|orpheus|embed|playai|distil|safeguard|compound|llama-4|llama-3\.3|qwen3-32b/i.test(id));
+  const pref=[/gpt-oss-120b/,/gpt-oss-20b/,/qwen/,/llama-3\.1/];
   for(const re of pref){ const f=ids.find(i=>re.test(i)); if(f) return f; } return ids[0]||null;
 }
 async function groqCall(sys,user,retry){
@@ -3004,7 +3392,7 @@ function applyPart(k,j){
   let o; try{ o=JSON.parse(j); }catch(e){ return false; }
   if(k==='core'&&o.v!==2) return false;
   SYNC.applying=true;
-  if(k==='core'){ const keep={matches:S.matches,ledger:S.ledger,news:S.news,transfers:S.transfers}; S=Object.assign({},o,keep); S.set=Object.assign({},DEFSET,S.set); S.bets=S.bets||[]; ensureCrisis(); }
+  if(k==='core'){ const keep={matches:S.matches,ledger:S.ledger,news:S.news,transfers:S.transfers}; S=Object.assign({},o,keep); S.set=Object.assign({},DEFSET,S.set); S.bets=S.bets||[]; ensureCrisis(); initToto(); }
   else if(k==='matches') S.matches=o.a; else if(k==='ledger') S.ledger=o.a; else if(k==='news') S.news=o.a; else if(k==='xfer') S.transfers=o.a;
   SYNC.last[k]=j; rebuild(); try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){}
   SYNC.applying=false; return true;
